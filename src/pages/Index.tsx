@@ -37,9 +37,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex">
+      {/* Element 6 — Leheriya stripe */}
+      <div className="leheriya-stripe" />
       <RegistrationSidebar currentStep={step} />
 
-      <main className="flex-1 lg:ml-80">
+      <main className="flex-1 lg:ml-80 pt-[4px]">
         {/* Mobile header */}
         <div className="lg:hidden flex items-center gap-3 p-4 border-b border-border bg-primary text-primary-foreground">
           <img src={sanjeevaniLogo} alt="Sanjeevani" className="w-10 h-10 rounded-lg" />
