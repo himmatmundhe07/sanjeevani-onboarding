@@ -61,9 +61,10 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
   const handleVerifyOtp = async (token: string) => {
     const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
     if (error) throw error;
+    sessionStorage.setItem('admin_2fa_verified', 'true');
     toast.success('Admin login successful');
     onClose();
-    // TODO: navigate to admin dashboard when built
+    navigate('/admin/dashboard');
   };
 
   const handleResendOtp = async () => {
