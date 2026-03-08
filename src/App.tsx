@@ -8,6 +8,7 @@ import HospitalRegistration from "./pages/HospitalRegistration";
 import PatientSignup from "./pages/PatientSignup";
 import PatientLogin from "./pages/PatientLogin";
 import ComingSoon from "./pages/ComingSoon";
+import HospitalLogin from "./pages/HospitalLogin";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./pages/admin/AdminLayout";
 import Overview from "./pages/admin/Overview";
