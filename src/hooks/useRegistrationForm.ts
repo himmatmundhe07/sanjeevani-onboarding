@@ -255,37 +255,6 @@ export const useRegistrationForm = () => {
     }
   };
 
-  // Resend email OTP
-  const resendEmailOtp = useCallback(async () => {
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: formData.adminEmail,
-      });
-      if (error) throw error;
-      toast.success('New verification code sent');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to resend code');
-    }
-  }, [formData.adminEmail]);
-
-  // Resend phone OTP
-  const resendPhoneOtp = useCallback(async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
-      });
-      if (error) throw error;
-      toast.success('New SMS code sent');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to resend SMS');
-    }
-  }, [formData.phone]);
-
-  // Skip phone verification (fallback if Twilio not configured)
-  const skipPhoneVerification = useCallback(async () => {
-    await insertHospitalRecord();
-  }, [formData, userId]);
 
   return {
     step, formData, errors, phase, userId, hospitalId, isSubmitting,
