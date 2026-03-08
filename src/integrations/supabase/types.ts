@@ -149,6 +149,135 @@ export type Database = {
         }
         Relationships: []
       }
+      patients: {
+        Row: {
+          aadhaar_number: string | null
+          aadhaar_verified: boolean | null
+          abha_card_no: string | null
+          abha_id: string | null
+          address: string | null
+          age: number | null
+          allergies: string[] | null
+          ayushman_beneficiary_id: string | null
+          ayushman_bharat_enrolled: boolean | null
+          blood_group: string | null
+          chronic_conditions: string[] | null
+          city: string | null
+          created_at: string | null
+          current_medications: string[] | null
+          date_of_birth: string | null
+          disabilities: string[] | null
+          email: string
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relation: string | null
+          full_name: string
+          gender: string | null
+          has_insurance: boolean | null
+          id: string
+          insurance_card_url: string | null
+          insurance_policy_no: string | null
+          insurance_provider: string | null
+          insurance_type: string | null
+          insurance_validity_date: string | null
+          organ_donor: boolean | null
+          past_surgeries: string[] | null
+          phone: string | null
+          pin_code: string | null
+          profile_photo_url: string | null
+          state: string | null
+          state_scheme_id: string | null
+          state_scheme_name: string | null
+          sum_insured: string | null
+          supabase_user_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          aadhaar_number?: string | null
+          aadhaar_verified?: boolean | null
+          abha_card_no?: string | null
+          abha_id?: string | null
+          address?: string | null
+          age?: number | null
+          allergies?: string[] | null
+          ayushman_beneficiary_id?: string | null
+          ayushman_bharat_enrolled?: boolean | null
+          blood_group?: string | null
+          chronic_conditions?: string[] | null
+          city?: string | null
+          created_at?: string | null
+          current_medications?: string[] | null
+          date_of_birth?: string | null
+          disabilities?: string[] | null
+          email: string
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          full_name: string
+          gender?: string | null
+          has_insurance?: boolean | null
+          id?: string
+          insurance_card_url?: string | null
+          insurance_policy_no?: string | null
+          insurance_provider?: string | null
+          insurance_type?: string | null
+          insurance_validity_date?: string | null
+          organ_donor?: boolean | null
+          past_surgeries?: string[] | null
+          phone?: string | null
+          pin_code?: string | null
+          profile_photo_url?: string | null
+          state?: string | null
+          state_scheme_id?: string | null
+          state_scheme_name?: string | null
+          sum_insured?: string | null
+          supabase_user_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          aadhaar_number?: string | null
+          aadhaar_verified?: boolean | null
+          abha_card_no?: string | null
+          abha_id?: string | null
+          address?: string | null
+          age?: number | null
+          allergies?: string[] | null
+          ayushman_beneficiary_id?: string | null
+          ayushman_bharat_enrolled?: boolean | null
+          blood_group?: string | null
+          chronic_conditions?: string[] | null
+          city?: string | null
+          created_at?: string | null
+          current_medications?: string[] | null
+          date_of_birth?: string | null
+          disabilities?: string[] | null
+          email?: string
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          full_name?: string
+          gender?: string | null
+          has_insurance?: boolean | null
+          id?: string
+          insurance_card_url?: string | null
+          insurance_policy_no?: string | null
+          insurance_provider?: string | null
+          insurance_type?: string | null
+          insurance_validity_date?: string | null
+          organ_donor?: boolean | null
+          past_surgeries?: string[] | null
+          phone?: string | null
+          pin_code?: string | null
+          profile_photo_url?: string | null
+          state?: string | null
+          state_scheme_id?: string | null
+          state_scheme_name?: string | null
+          sum_insured?: string | null
+          supabase_user_id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
