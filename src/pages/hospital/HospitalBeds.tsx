@@ -4,8 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import JharokhaArch from '@/components/admin/JharokhaArch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+import { Plus, Wrench } from 'lucide-react';
+import { toast } from 'sonner';
 import type { HospitalProfile } from '@/hooks/useHospitalContext';
 
 const statusColors: Record<string, { bg: string; border: string }> = {
@@ -32,7 +32,14 @@ const HospitalBeds = () => {
   useEffect(() => {
     if (!hospital) return;
     const ch = supabase.channel('beds-rt')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'hospital_beds', filter: `hospital_id=eq.${hospital.id}` }, () => fetchBeds())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hospital_beds', filter: `hospital_id=eq.${hospital.id}` }, (payload) => {
+        // Update only the changed bed — no full refetch
+        if (payload.eventType === 'UPDATE' && payload.new) {
+          setBeds(prev => prev.map(b => b.id === (payload.new as any).id ? payload.new : b));
+        } else {
+          fetchBeds();
+        }
+      })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [hospital]);
@@ -40,8 +47,8 @@ const HospitalBeds = () => {
   const addBed = async () => {
     if (!hospital || !form.ward_name || !form.bed_number) return;
     const { error } = await supabase.from('hospital_beds').insert({ hospital_id: hospital.id, ...form });
-    if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return; }
-    toast({ title: 'Bed added' });
+    if (error) { toast.error(error.message); return; }
+    toast.success('Bed added');
     setForm({ ward_name: '', bed_number: '', bed_type: 'General', notes: '' });
     setShowAdd(false);
     fetchBeds();
@@ -54,16 +61,24 @@ const HospitalBeds = () => {
     return acc;
   }, {});
 
-  const summary = { total: beds.length, available: beds.filter(b => b.status === 'Available').length, occupied: beds.filter(b => b.status === 'Occupied').length, reserved: beds.filter(b => b.status === 'Reserved').length, maintenance: beds.filter(b => b.status === 'Under Maintenance').length };
+  const summary = {
+    total: beds.length,
+    available: beds.filter(b => b.status === 'Available').length,
+    occupied: beds.filter(b => b.status === 'Occupied').length,
+    reserved: beds.filter(b => b.status === 'Reserved').length,
+    maintenance: beds.filter(b => b.status === 'Under Maintenance').length,
+  };
   const occupancy = summary.total > 0 ? Math.round((summary.occupied / summary.total) * 100) : 0;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h1 className="text-xl font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Bed Management</h1>
-        <Button onClick={() => setShowAdd(!showAdd)} className="text-[13px]" style={{ background: '#0891B2', color: '#fff' }}>
-          <Plus size={16} /> Add Bed
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setShowAdd(!showAdd)} className="text-[13px]" style={{ background: '#0891B2', color: '#fff' }}>
+            <Plus size={16} /> Add Bed
+          </Button>
+        </div>
       </div>
 
       {/* Summary */}
@@ -73,7 +88,10 @@ const HospitalBeds = () => {
         <span className="px-3 py-1.5 rounded-full" style={{ background: '#FEF2F2', color: '#DC2626' }}>Occupied: {summary.occupied}</span>
         <span className="px-3 py-1.5 rounded-full" style={{ background: '#FFFBEB', color: '#D97706' }}>Reserved: {summary.reserved}</span>
         <span className="px-3 py-1.5 rounded-full" style={{ background: '#F1F5F9', color: '#64748B' }}>Maintenance: {summary.maintenance}</span>
-        <span className="px-3 py-1.5 rounded-full font-semibold" style={{ background: occupancy > 80 ? '#FEF2F2' : '#F0FDF4', color: occupancy > 80 ? '#DC2626' : '#059669' }}>{occupancy}% occupied</span>
+        <span className="px-3 py-1.5 rounded-full font-semibold" style={{
+          background: occupancy > 85 ? '#FEF2F2' : occupancy > 60 ? '#FFFBEB' : '#F0FDF4',
+          color: occupancy > 85 ? '#DC2626' : occupancy > 60 ? '#D97706' : '#059669'
+        }}>{occupancy}% occupied</span>
       </div>
 
       {/* Add Bed Form */}
@@ -98,31 +116,44 @@ const HospitalBeds = () => {
       ) : (
         Object.entries(wardMap).map(([ward, wardBeds]) => {
           const typedBeds = wardBeds as any[];
+          const wardOccupied = typedBeds.filter(b => b.status === 'Occupied').length;
+          const wardAvail = typedBeds.filter(b => b.status === 'Available').length;
+          const wardPct = typedBeds.length > 0 ? Math.round((wardOccupied / typedBeds.length) * 100) : 0;
           return (
-          <div key={ward} className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#E2EEF1' }}>
-            <JharokhaArch color="#F59E0B" opacity={0.18} />
-            <div className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[15px] font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>{ward}</h3>
-                <span className="text-[12px]" style={{ color: '#64748B' }}>
-                  {typedBeds.length} beds · {typedBeds.filter((b: any) => b.status === 'Occupied').length} occupied · {typedBeds.filter((b: any) => b.status === 'Available').length} available
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {typedBeds.map((bed: any) => {
-                  const sc = statusColors[bed.status] || statusColors.Available;
-                  return (
-                    <div key={bed.id} className="w-14 h-14 rounded-lg flex flex-col items-center justify-center text-[10px] font-medium border-2 cursor-pointer hover:shadow-sm transition-all"
-                      style={{ background: sc.bg, borderColor: sc.border }} title={`${bed.bed_number} — ${bed.status}`}>
-                      <span style={{ color: sc.border }}>{bed.bed_number}</span>
-                      <span className="text-[8px]" style={{ color: '#64748B' }}>{bed.bed_type}</span>
-                    </div>
-                  );
-                })}
+            <div key={ward} className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#E2EEF1' }}>
+              <JharokhaArch color="#F59E0B" opacity={0.18} />
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-[15px] font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>
+                    {ward}
+                    <span className="ml-2 text-[12px] font-normal" style={{ color: '#64748B' }}>
+                      ({typedBeds.length} beds · {wardOccupied} occupied · {wardAvail} available)
+                    </span>
+                  </h3>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold" style={{
+                    background: wardPct > 80 ? '#FEF2F2' : '#F0FDF4',
+                    color: wardPct > 80 ? '#DC2626' : '#059669'
+                  }}>{wardPct}%</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {typedBeds.map((bed: any) => {
+                    const sc = statusColors[bed.status] || statusColors.Available;
+                    return (
+                      <div key={bed.id} className="w-14 h-14 rounded-lg flex flex-col items-center justify-center text-[10px] font-medium border-2 cursor-pointer hover:shadow-sm transition-all"
+                        style={{ background: sc.bg, borderColor: sc.border }} title={`${bed.bed_number} — ${bed.status}${bed.patient_id ? ' (Patient assigned)' : ''}`}>
+                        <span style={{ color: sc.border }}>{bed.bed_number}</span>
+                        {bed.status === 'Occupied' && (
+                          <span className="w-4 h-4 rounded-full flex items-center justify-center text-[7px] font-bold text-white mt-0.5" style={{ background: '#0891B2' }}>P</span>
+                        )}
+                        {bed.status !== 'Occupied' && <span className="text-[8px]" style={{ color: '#64748B' }}>{bed.bed_type}</span>}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        );})
+          );
+        })
       )}
     </div>
   );
