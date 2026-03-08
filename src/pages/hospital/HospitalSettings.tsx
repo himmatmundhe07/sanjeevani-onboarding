@@ -46,7 +46,7 @@ const HospitalSettings = () => {
 
   const updateServices = async () => {
     if (!hospital) return;
-    const { error } = await supabase.from('hospitals').update({ emergency_24x7, blood_bank: bloodBank, pharmacy }).eq('id', hospital.id);
+    const { error } = await supabase.from('hospitals').update({ emergency_24x7: emergency24x7, blood_bank: bloodBank, pharmacy }).eq('id', hospital.id);
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return; }
     toast({ title: 'Services updated' });
   };
