@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Loader2, Mail, Phone } from 'lucide-react';
+import { Loader2, Mail, Phone, X } from 'lucide-react';
 
 interface OTPVerificationModalProps {
   type: 'email' | 'phone';
@@ -7,9 +7,10 @@ interface OTPVerificationModalProps {
   onVerify: (token: string) => Promise<void>;
   onResend: () => Promise<void>;
   onSkip?: () => void; // optional skip for phone if Twilio not configured
+  onClose?: () => void; // optional close button handler
 }
 
-const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPVerificationModalProps) => {
+const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip, onClose }: OTPVerificationModalProps) => {
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
@@ -96,7 +97,17 @@ const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPV
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm">
-      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-up overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-up overflow-hidden relative">
+        {/* Close button */}
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
         {/* Element 8 — Jharokha arch at top of modal */}
         <svg width="100%" height="20" viewBox="0 0 400 20" preserveAspectRatio="none">
           <rect x="8" y="4" width="3" height="16" rx="1" fill="#E8A820" fillOpacity="0.2"/>
