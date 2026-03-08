@@ -33,9 +33,12 @@ const StepSpecializations = ({ data, onChange, errors }: StepProps) => {
   );
 
   return (
-    <div className="step-card space-y-5">
-      <h2 className="font-heading text-xl font-bold text-foreground">Treatments & Specializations</h2>
-      <p className="text-sm text-muted-foreground">Select all departments and treatments available at your facility.</p>
+    <div className="step-card space-y-5 animate-slide-in-right">
+      <div>
+        <p className="section-label mb-1">Step 4</p>
+        <h2 className="font-heading text-xl font-bold text-foreground">Treatments & Specializations</h2>
+        <p className="text-sm text-muted-foreground mt-1">Select all departments and treatments available at your facility.</p>
+      </div>
 
       <input
         className="field-input"
@@ -52,11 +55,12 @@ const StepSpecializations = ({ data, onChange, errors }: StepProps) => {
               key={spec}
               type="button"
               onClick={() => toggleSpec(spec)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                 isSelected
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-background text-foreground border-border hover:border-primary/40'
+                  ? 'bg-teal text-teal-foreground border-teal shadow-sm'
+                  : 'bg-card text-foreground border-border hover:border-gold/50'
               }`}
+              style={isSelected ? { boxShadow: '0 2px 8px hsl(var(--teal) / 0.25)' } : undefined}
             >
               {spec}
             </button>
@@ -87,7 +91,7 @@ const StepSpecializations = ({ data, onChange, errors }: StepProps) => {
           <label className="field-label">Selected ({data.specializations.length})</label>
           <div className="flex flex-wrap gap-2">
             {data.specializations.map((spec) => (
-              <span key={spec} className="chip-tag">
+              <span key={spec} className={SPECIALIZATIONS.includes(spec) ? 'chip-tag' : 'chip-tag-gold'}>
                 {spec}
                 <button type="button" onClick={() => toggleSpec(spec)} className="hover:text-destructive">
                   <X className="w-3 h-3" />

@@ -14,7 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      hospitals: {
+        Row: {
+          address: string | null
+          admin_designation: string | null
+          admin_email: string
+          admin_name: string | null
+          ambulances: number | null
+          blood_bank: boolean | null
+          city: string | null
+          custom_specializations: string[] | null
+          email: string
+          email_verified: boolean | null
+          emergency_24x7: boolean | null
+          emergency_helpline: string | null
+          facility_type: string | null
+          general_ward_beds: number | null
+          hospital_name: string
+          icu_beds: number | null
+          id: string
+          latitude: number | null
+          license_document_url: string | null
+          license_id: string
+          logo_url: string | null
+          longitude: number | null
+          maps_link: string | null
+          operation_theatres: number | null
+          pharmacy: boolean | null
+          phone: string | null
+          phone_verified: boolean | null
+          pin_code: string | null
+          private_rooms: number | null
+          registered_at: string | null
+          specializations: string[] | null
+          state: string | null
+          supabase_user_id: string
+          support_staff: number | null
+          total_beds: number | null
+          total_doctors: number | null
+          total_nurses: number | null
+          two_fa_completed: boolean | null
+          updated_at: string | null
+          verification_status: string | null
+          website: string | null
+          year_established: number | null
+        }
+        Insert: {
+          address?: string | null
+          admin_designation?: string | null
+          admin_email: string
+          admin_name?: string | null
+          ambulances?: number | null
+          blood_bank?: boolean | null
+          city?: string | null
+          custom_specializations?: string[] | null
+          email: string
+          email_verified?: boolean | null
+          emergency_24x7?: boolean | null
+          emergency_helpline?: string | null
+          facility_type?: string | null
+          general_ward_beds?: number | null
+          hospital_name: string
+          icu_beds?: number | null
+          id?: string
+          latitude?: number | null
+          license_document_url?: string | null
+          license_id: string
+          logo_url?: string | null
+          longitude?: number | null
+          maps_link?: string | null
+          operation_theatres?: number | null
+          pharmacy?: boolean | null
+          phone?: string | null
+          phone_verified?: boolean | null
+          pin_code?: string | null
+          private_rooms?: number | null
+          registered_at?: string | null
+          specializations?: string[] | null
+          state?: string | null
+          supabase_user_id: string
+          support_staff?: number | null
+          total_beds?: number | null
+          total_doctors?: number | null
+          total_nurses?: number | null
+          two_fa_completed?: boolean | null
+          updated_at?: string | null
+          verification_status?: string | null
+          website?: string | null
+          year_established?: number | null
+        }
+        Update: {
+          address?: string | null
+          admin_designation?: string | null
+          admin_email?: string
+          admin_name?: string | null
+          ambulances?: number | null
+          blood_bank?: boolean | null
+          city?: string | null
+          custom_specializations?: string[] | null
+          email?: string
+          email_verified?: boolean | null
+          emergency_24x7?: boolean | null
+          emergency_helpline?: string | null
+          facility_type?: string | null
+          general_ward_beds?: number | null
+          hospital_name?: string
+          icu_beds?: number | null
+          id?: string
+          latitude?: number | null
+          license_document_url?: string | null
+          license_id?: string
+          logo_url?: string | null
+          longitude?: number | null
+          maps_link?: string | null
+          operation_theatres?: number | null
+          pharmacy?: boolean | null
+          phone?: string | null
+          phone_verified?: boolean | null
+          pin_code?: string | null
+          private_rooms?: number | null
+          registered_at?: string | null
+          specializations?: string[] | null
+          state?: string | null
+          supabase_user_id?: string
+          support_staff?: number | null
+          total_beds?: number | null
+          total_doctors?: number | null
+          total_nurses?: number | null
+          two_fa_completed?: boolean | null
+          updated_at?: string | null
+          verification_status?: string | null
+          website?: string | null
+          year_established?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

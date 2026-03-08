@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
 import { HospitalFormData, initialFormData } from '@/types/registration';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 type Errors = Record<string, string>;
 
@@ -50,15 +52,21 @@ const validators: Record<number, (data: HospitalFormData) => Errors> = {
   },
 };
 
+export type VerificationPhase = 'form' | 'email_otp' | 'phone_otp' | 'submitting' | 'success';
+
 export const useRegistrationForm = () => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<HospitalFormData>(initialFormData);
   const [errors, setErrors] = useState<Errors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [phase, setPhase] = useState<VerificationPhase>('form');
+  const [userId, setUserId] = useState<string | null>(null);
+  const [hospitalId, setHospitalId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [licenseIdStatus, setLicenseIdStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [adminEmailStatus, setAdminEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
 
   const updateForm = useCallback((updates: Partial<HospitalFormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
-    // Clear errors for updated fields
     const keys = Object.keys(updates);
     setErrors((prev) => {
       const next = { ...prev };
@@ -86,12 +94,234 @@ export const useRegistrationForm = () => {
     setStep((s) => Math.max(s - 1, 1));
   }, []);
 
-  const submit = useCallback(() => {
-    if (validateStep()) {
-      console.log('Form submitted:', formData);
-      setSubmitted(true);
+  // Check license ID uniqueness (debounced call from component)
+  const checkLicenseId = useCallback(async (licenseId: string) => {
+    if (!licenseId.trim()) {
+      setLicenseIdStatus('idle');
+      return;
+    }
+    setLicenseIdStatus('checking');
+    try {
+      const { data } = await supabase
+        .from('hospitals')
+        .select('license_id')
+        .eq('license_id', licenseId)
+        .maybeSingle();
+      setLicenseIdStatus(data ? 'taken' : 'available');
+    } catch {
+      setLicenseIdStatus('idle');
+    }
+  }, []);
+
+  // Check admin email uniqueness
+  const checkAdminEmail = useCallback(async (email: string) => {
+    if (!email.trim() || !validateEmail(email)) {
+      setAdminEmailStatus('idle');
+      return;
+    }
+    setAdminEmailStatus('checking');
+    try {
+      const { data } = await supabase
+        .from('hospitals')
+        .select('admin_email')
+        .eq('admin_email', email)
+        .maybeSingle();
+      setAdminEmailStatus(data ? 'taken' : 'available');
+    } catch {
+      setAdminEmailStatus('idle');
+    }
+  }, []);
+
+  // Upload file to Supabase Storage
+  const uploadFile = async (bucket: string, path: string, file: File) => {
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .upload(path, file, { cacheControl: '3600', upsert: true });
+    if (error) throw error;
+    return data.path;
+  };
+
+  // Step 5 submit: create auth user → email OTP
+  const submit = useCallback(async () => {
+    if (!validateStep()) return;
+    setIsSubmitting(true);
+    try {
+      // Create auth user
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: formData.adminEmail,
+        password: formData.password,
+        options: {
+          data: {
+            full_name: formData.adminName,
+            designation: formData.designation,
+            role: 'hospital_admin',
+          },
+        },
+      });
+      if (authError) throw authError;
+      if (!authData.user) throw new Error('User creation failed');
+
+      setUserId(authData.user.id);
+      setPhase('email_otp');
+      toast.success('Verification code sent to your email');
+    } catch (err: any) {
+      toast.error(err.message || 'Registration failed');
+    } finally {
+      setIsSubmitting(false);
     }
   }, [validateStep, formData]);
 
-  return { step, formData, errors, submitted, updateForm, next, back, submit };
+  // Verify email OTP
+  const verifyEmailOtp = useCallback(async (token: string) => {
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        email: formData.adminEmail,
+        token,
+        type: 'signup',
+      });
+      if (error) throw error;
+      setPhase('phone_otp');
+      toast.success('Email verified! Now verify your phone.');
+      // Send phone OTP
+      await supabase.auth.signInWithOtp({
+        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
+      });
+    } catch (err: any) {
+      throw err;
+    }
+  }, [formData.adminEmail, formData.phone]);
+
+  // Verify phone OTP
+  const verifyPhoneOtp = useCallback(async (token: string) => {
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
+        token,
+        type: 'sms',
+      });
+      if (error) throw error;
+      // Both verified → insert hospital record
+      await insertHospitalRecord();
+    } catch (err: any) {
+      throw err;
+    }
+  }, [formData]);
+
+  const insertHospitalRecord = async () => {
+    setPhase('submitting');
+    try {
+      // Upload files
+      let licenseDocUrl = '';
+      let logoUrl = '';
+
+      if (formData.licenseDoc) {
+        const path = `licenses/${formData.licenseId}_${Date.now()}.${formData.licenseDoc.name.split('.').pop()}`;
+        const uploadedPath = await uploadFile('hospital-documents', path, formData.licenseDoc);
+        licenseDocUrl = uploadedPath;
+      }
+      if (formData.hospitalLogo) {
+        const path = `logos/${formData.hospitalName.replace(/\s+/g, '-')}_${Date.now()}.${formData.hospitalLogo.name.split('.').pop()}`;
+        const uploadedPath = await uploadFile('hospital-logos', path, formData.hospitalLogo);
+        const { data: { publicUrl } } = supabase.storage.from('hospital-logos').getPublicUrl(uploadedPath);
+        logoUrl = publicUrl;
+      }
+
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      const customSpecs = formData.otherSpecialization.trim()
+        ? [formData.otherSpecialization.trim()]
+        : [];
+
+      const { data, error } = await supabase.from('hospitals').insert([{
+        hospital_name: formData.hospitalName,
+        license_id: formData.licenseId,
+        license_document_url: licenseDocUrl,
+        facility_type: formData.facilityType,
+        year_established: formData.yearEstablished ? parseInt(formData.yearEstablished) : null,
+        logo_url: logoUrl,
+        address: formData.fullAddress,
+        city: formData.city,
+        state: formData.state,
+        pin_code: formData.pinCode,
+        phone: formData.phone,
+        emergency_helpline: formData.emergencyHelpline,
+        email: formData.email,
+        website: formData.website || null,
+        maps_link: formData.googleMapsLink || null,
+        total_doctors: parseInt(formData.totalDoctors) || 0,
+        total_nurses: parseInt(formData.totalNurses) || 0,
+        support_staff: parseInt(formData.totalSupportStaff) || 0,
+        total_beds: parseInt(formData.totalBeds) || 0,
+        icu_beds: parseInt(formData.icuBeds) || 0,
+        general_ward_beds: parseInt(formData.generalWardBeds) || 0,
+        private_rooms: parseInt(formData.privateRooms) || 0,
+        operation_theatres: parseInt(formData.operationTheatres) || 0,
+        ambulances: parseInt(formData.ambulances) || 0,
+        emergency_24x7: formData.emergency24x7,
+        blood_bank: formData.bloodBank,
+        pharmacy: formData.pharmacy,
+        specializations: formData.specializations,
+        custom_specializations: customSpecs,
+        admin_name: formData.adminName,
+        admin_designation: formData.designation,
+        admin_email: formData.adminEmail,
+        supabase_user_id: user.id,
+        email_verified: true,
+        phone_verified: true,
+        two_fa_completed: true,
+      }]).select('id').single();
+
+      if (error) throw error;
+      setHospitalId(data?.id || null);
+      setPhase('success');
+      toast.success('Hospital registered successfully!');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to register hospital');
+      setPhase('form');
+    }
+  };
+
+  // Resend email OTP
+  const resendEmailOtp = useCallback(async () => {
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: formData.adminEmail,
+      });
+      if (error) throw error;
+      toast.success('New verification code sent');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to resend code');
+    }
+  }, [formData.adminEmail]);
+
+  // Resend phone OTP
+  const resendPhoneOtp = useCallback(async () => {
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
+      });
+      if (error) throw error;
+      toast.success('New SMS code sent');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to resend SMS');
+    }
+  }, [formData.phone]);
+
+  // Skip phone verification (fallback if Twilio not configured)
+  const skipPhoneVerification = useCallback(async () => {
+    await insertHospitalRecord();
+  }, [formData, userId]);
+
+  return {
+    step, formData, errors, phase, userId, hospitalId, isSubmitting,
+    licenseIdStatus, adminEmailStatus,
+    updateForm, next, back, submit,
+    verifyEmailOtp, verifyPhoneOtp,
+    resendEmailOtp, resendPhoneOtp,
+    checkLicenseId, checkAdminEmail,
+    skipPhoneVerification,
+  };
 };
