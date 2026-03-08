@@ -83,6 +83,11 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
         target={email}
         onVerify={handleVerifyOtp}
         onResend={handleResendOtp}
+        onClose={() => {
+          setShowOtp(false);
+          // Sign out since 2FA wasn't completed
+          supabase.auth.signOut();
+        }}
       />
     );
   }
