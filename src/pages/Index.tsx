@@ -37,8 +37,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex">
-      {/* Element 6 — Leheriya stripe */}
-      <div className="leheriya-stripe" />
+      
       <RegistrationSidebar currentStep={step} />
 
       <main className="flex-1 lg:ml-80 pt-[4px]">
