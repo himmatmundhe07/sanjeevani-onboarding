@@ -122,7 +122,7 @@ const HospitalBeds = () => {
               </div>
             </div>
           </div>
-        ))
+        );})
       )}
     </div>
   );

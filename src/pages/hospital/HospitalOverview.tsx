@@ -129,7 +129,7 @@ const HospitalOverview = () => {
                 <div key={ward} className="mb-3">
                   <p className="text-[12px] font-semibold mb-1" style={{ color: '#64748B' }}>{ward}</p>
                   <div className="flex flex-wrap gap-1">
-                    {wardBeds.map((bed: any) => (
+                    {(wardBeds as any[]).map((bed: any) => (
                       <div key={bed.id} className="w-4 h-4 rounded-sm" style={{ background: bedColorMap[bed.status] || '#94A3B8' }} title={`${bed.bed_number} — ${bed.status}`} />
                     ))}
                   </div>
