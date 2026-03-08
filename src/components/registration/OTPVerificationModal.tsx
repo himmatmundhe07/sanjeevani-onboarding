@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Loader2, Mail, Phone } from 'lucide-react';
+import { Loader2, Mail, Phone, X } from 'lucide-react';
 
 interface OTPVerificationModalProps {
   type: 'email' | 'phone';
@@ -7,9 +7,10 @@ interface OTPVerificationModalProps {
   onVerify: (token: string) => Promise<void>;
   onResend: () => Promise<void>;
   onSkip?: () => void; // optional skip for phone if Twilio not configured
+  onClose?: () => void; // optional close button handler
 }
 
-const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPVerificationModalProps) => {
+const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip, onClose }: OTPVerificationModalProps) => {
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
