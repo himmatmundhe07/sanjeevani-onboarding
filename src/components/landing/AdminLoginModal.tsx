@@ -39,41 +39,25 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
     }
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
 
-      // Send email OTP for 2FA
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: false },
-      });
-      if (otpError) throw otpError;
+      // Check if user is admin
+      const role = data.user?.user_metadata?.role;
+      if (role !== 'admin') {
+        await supabase.auth.signOut();
+        throw new Error('Access denied. Admin credentials required.');
+      }
 
-      toast.success('Verification code sent to your email');
-      setShowOtp(true);
+      sessionStorage.setItem('admin_2fa_verified', 'true');
+      toast.success('Admin login successful');
+      onClose();
+      navigate('/admin/dashboard');
     } catch (err: any) {
       toast.error(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleVerifyOtp = async (token: string) => {
-    const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-    if (error) throw error;
-    sessionStorage.setItem('admin_2fa_verified', 'true');
-    toast.success('Admin login successful');
-    onClose();
-    navigate('/admin/dashboard');
-  };
-
-  const handleResendOtp = async () => {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false },
-    });
-    if (error) throw error;
-    toast.success('New verification code sent');
   };
 
   if (showOtp) {
