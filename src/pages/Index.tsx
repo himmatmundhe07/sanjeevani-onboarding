@@ -18,10 +18,7 @@ const Index = () => {
     step, formData, errors, phase, hospitalId, isSubmitting,
     licenseIdStatus, adminEmailStatus,
     updateForm, next, back, submit,
-    verifyEmailOtp, verifyPhoneOtp,
-    resendEmailOtp, resendPhoneOtp,
     checkLicenseId, checkAdminEmail,
-    skipPhoneVerification,
   } = useRegistrationForm();
 
   const renderStep = () => {
