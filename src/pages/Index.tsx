@@ -73,9 +73,10 @@ const Index = () => {
 
               <ProgressBar currentStep={step} />
 
-              <form onSubmit={(e) => e.preventDefault()}>
-                {renderStep()}
-
+              {/* Element 3 — Jharokha frame wrapping form */}
+              <JharokhaFrame>
+                <form onSubmit={(e) => e.preventDefault()}>
+                  {renderStep()}
                 <div className="flex items-center justify-between mt-6 pb-8">
                   {step > 1 ? (
                     <button type="button" onClick={back} className="btn-outline">
