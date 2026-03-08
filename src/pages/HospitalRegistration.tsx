@@ -8,6 +8,7 @@ import StepAdminAccount from '@/components/registration/StepAdminAccount';
 import SuccessScreen from '@/components/registration/SuccessScreen';
 import JharokhaFrame from '@/components/registration/JharokhaFrame';
 import { useRegistrationForm } from '@/hooks/useRegistrationForm';
+
 import { STEPS } from '@/types/registration';
 import { ArrowLeft, ArrowRight, Send, Loader2 } from 'lucide-react';
 import sanjeevaniLogo from '@/assets/sanjeevani-logo.png';
