@@ -53,9 +53,11 @@ const HospitalRejected = () => {
           <button onClick={() => navigate('/register')} className="px-6 py-2.5 rounded-lg text-[14px] font-semibold text-white mb-4" style={{ background: '#0891B2' }}>
             Re-Register
           </button>
-          <br />
-          <button onClick={() => navigate('/')} className="text-[13px]" style={{ color: '#64748B' }}>
-            Contact Support
+          <p className="text-[13px] mb-3 mt-3" style={{ color: '#64748B' }}>
+            <a href="mailto:support@sanjeevani.in" className="hover:underline">Contact Support</a>
+          </p>
+          <button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="text-[13px] font-medium" style={{ color: '#EF4444' }}>
+            Log Out
           </button>
         </div>
       </div>

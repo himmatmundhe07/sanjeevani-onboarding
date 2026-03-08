@@ -54,7 +54,7 @@ const HospitalSidebar = ({ mobileOpen, onMobileClose, hospital }: HospitalSideba
       const [patients, appointments, emergency, inventory] = await Promise.all([
         supabase.from('hospital_patients').select('*', { count: 'exact', head: true }).eq('hospital_id', hospital.id).eq('relationship_type', 'Admitted'),
         supabase.from('patient_appointments').select('*', { count: 'exact', head: true }).eq('hospital_id', hospital.id).eq('status', 'Upcoming'),
-        supabase.from('qr_scan_logs').select('*', { count: 'exact', head: true }).eq('hospital_id', hospital.id),
+        supabase.from('qr_scan_logs').select('*', { count: 'exact', head: true }).eq('hospital_id', hospital.id).eq('resolved', false),
         supabase.from('hospital_inventory').select('id, quantity, min_threshold').eq('hospital_id', hospital.id),
       ]);
       const lowStock = (inventory.data || []).filter(i => (i.quantity || 0) <= (i.min_threshold || 10)).length;
@@ -116,16 +116,16 @@ const HospitalSidebar = ({ mobileOpen, onMobileClose, hospital }: HospitalSideba
               className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all relative"
               style={{
                 fontFamily: 'Inter, sans-serif',
-                background: active ? '#FFFBEB' : 'transparent',
-                color: active ? '#F59E0B' : '#64748B',
-                borderLeft: active ? '3px solid #F59E0B' : '3px solid transparent',
+                background: active ? '#EBF7FA' : 'transparent',
+                color: active ? '#0891B2' : '#64748B',
+                borderLeft: active ? '3px solid #0891B2' : '3px solid transparent',
               }}
             >
               <item.icon size={18} />
               {item.label}
-              {badge > 0 && (
+              {badge != null && badge > 0 && (
                 <span className="ml-auto text-[10px] font-bold text-white rounded-full min-w-[20px] h-5 flex items-center justify-center px-1"
-                  style={{ background: item.badgeKey === 'emergency' ? '#EF4444' : '#F59E0B' }}>
+                  style={{ background: item.badgeKey === 'emergency' ? '#EF4444' : item.badgeKey === 'patients' ? '#0891B2' : '#F59E0B' }}>
                   {badge}
                 </span>
               )}
