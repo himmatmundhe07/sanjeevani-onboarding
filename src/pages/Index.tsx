@@ -77,39 +77,41 @@ const Index = () => {
               <JharokhaFrame>
                 <form onSubmit={(e) => e.preventDefault()}>
                   {renderStep()}
-                <div className="flex items-center justify-between mt-6 pb-8">
-                  {step > 1 ? (
-                    <button type="button" onClick={back} className="btn-outline">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </button>
-                  ) : (
-                    <div />
-                  )}
 
-                  {step < STEPS.length ? (
-                    <button type="button" onClick={next} className="btn-primary">
-                      Next <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={submit}
-                      disabled={isSubmitting}
-                      className="btn-secondary"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Creating Account...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" /> Submit Registration
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-              </form>
+                  <div className="flex items-center justify-between mt-6 pb-8">
+                    {step > 1 ? (
+                      <button type="button" onClick={back} className="btn-outline">
+                        <ArrowLeft className="w-4 h-4" /> Back
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {step < STEPS.length ? (
+                      <button type="button" onClick={next} className="btn-primary">
+                        Next <ArrowRight className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={submit}
+                        disabled={isSubmitting}
+                        className="btn-secondary"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" /> Creating Account...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" /> Submit Registration
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </JharokhaFrame>
             </>
           )}
         </div>
