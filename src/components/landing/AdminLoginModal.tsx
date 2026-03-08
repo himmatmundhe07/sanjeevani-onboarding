@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Eye, EyeOff, Shield, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import OTPVerificationModal from '@/components/registration/OTPVerificationModal';
@@ -26,6 +27,7 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
+  const navigate = useNavigate();
 
   if (!open) return null;
 
@@ -59,9 +61,10 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
   const handleVerifyOtp = async (token: string) => {
     const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
     if (error) throw error;
+    sessionStorage.setItem('admin_2fa_verified', 'true');
     toast.success('Admin login successful');
     onClose();
-    // TODO: navigate to admin dashboard when built
+    navigate('/admin/dashboard');
   };
 
   const handleResendOtp = async () => {

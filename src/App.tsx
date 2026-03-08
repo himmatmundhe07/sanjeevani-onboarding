@@ -9,6 +9,12 @@ import PatientSignup from "./pages/PatientSignup";
 import PatientLogin from "./pages/PatientLogin";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
+import AdminLayout from "./pages/admin/AdminLayout";
+import Overview from "./pages/admin/Overview";
+import HospitalApprovals from "./pages/admin/HospitalApprovals";
+import Patients from "./pages/admin/Patients";
+import ActivityLog from "./pages/admin/ActivityLog";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +32,14 @@ const App = () => (
           <Route path="/patient/dashboard" element={<ComingSoon />} />
           <Route path="/patient/reset-password" element={<ComingSoon />} />
           <Route path="/hospital/login" element={<ComingSoon />} />
+          {/* Admin routes */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="dashboard" element={<Overview />} />
+            <Route path="hospitals" element={<HospitalApprovals />} />
+            <Route path="patients" element={<Patients />} />
+            <Route path="logs" element={<ActivityLog />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
