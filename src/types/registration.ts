@@ -104,7 +104,7 @@ export const FACILITY_TYPES = [
 ];
 
 export const STEPS = [
-  { number: 1, title: 'Basic Info', description: 'Hospital Information' },
+  { number: 1, title: 'Basic Info', description: 'Hospital Identity' },
   { number: 2, title: 'Location', description: 'Contact Details' },
   { number: 3, title: 'Infrastructure', description: 'Staff & Beds' },
   { number: 4, title: 'Specializations', description: 'Treatments' },

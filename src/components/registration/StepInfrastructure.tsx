@@ -7,17 +7,10 @@ interface StepProps {
 }
 
 const NumberField = ({
-  label,
-  value,
-  field,
-  onChange,
-  error,
+  label, value, field, onChange, error,
 }: {
-  label: string;
-  value: string;
-  field: string;
-  onChange: (updates: Partial<HospitalFormData>) => void;
-  error?: string;
+  label: string; value: string; field: string;
+  onChange: (updates: Partial<HospitalFormData>) => void; error?: string;
 }) => (
   <div>
     <label className="field-label">{label}</label>
@@ -34,25 +27,20 @@ const NumberField = ({
 );
 
 const ToggleField = ({
-  label,
-  value,
-  field,
-  onChange,
+  label, value, field, onChange,
 }: {
-  label: string;
-  value: boolean;
-  field: string;
+  label: string; value: boolean; field: string;
   onChange: (updates: Partial<HospitalFormData>) => void;
 }) => (
-  <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
+  <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3 hover:border-gold/30 transition-colors">
     <span className="text-sm font-medium text-foreground">{label}</span>
     <button
       type="button"
       onClick={() => onChange({ [field]: !value } as Partial<HospitalFormData>)}
-      className={`relative w-12 h-6 rounded-full transition-colors ${value ? 'bg-primary' : 'bg-muted'}`}
+      className={`relative w-12 h-6 rounded-full transition-colors ${value ? 'bg-teal' : 'bg-muted'}`}
     >
       <span
-        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${
           value ? 'translate-x-6' : 'translate-x-0'
         }`}
       />
@@ -62,11 +50,14 @@ const ToggleField = ({
 
 const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
   return (
-    <div className="step-card space-y-6">
-      <h2 className="font-heading text-xl font-bold text-foreground">Staff & Infrastructure</h2>
+    <div className="step-card space-y-6 animate-slide-in-right">
+      <div>
+        <p className="section-label mb-1">Step 3</p>
+        <h2 className="font-heading text-xl font-bold text-foreground">Staff & Infrastructure</h2>
+      </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Staff Count</h3>
+        <h3 className="section-label mb-3">Staff Count</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <NumberField label="Doctors *" value={data.totalDoctors} field="totalDoctors" onChange={onChange} error={errors.totalDoctors} />
           <NumberField label="Nurses *" value={data.totalNurses} field="totalNurses" onChange={onChange} error={errors.totalNurses} />
@@ -75,7 +66,7 @@ const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Bed & Facility Count</h3>
+        <h3 className="section-label mb-3">Bed & Facility Count</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <NumberField label="Total Beds *" value={data.totalBeds} field="totalBeds" onChange={onChange} error={errors.totalBeds} />
           <NumberField label="ICU Beds" value={data.icuBeds} field="icuBeds" onChange={onChange} />
@@ -87,7 +78,7 @@ const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Services</h3>
+        <h3 className="section-label mb-3">Services</h3>
         <div className="space-y-3">
           <ToggleField label="24/7 Emergency Service" value={data.emergency24x7} field="emergency24x7" onChange={onChange} />
           <ToggleField label="Blood Bank Available" value={data.bloodBank} field="bloodBank" onChange={onChange} />

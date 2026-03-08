@@ -1,92 +1,117 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 40 33% 98%;
-    --foreground: 200 25% 12%;
+    --background: 39 35% 95%;
+    --foreground: 230 30% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 200 25% 12%;
+    --card-foreground: 230 30% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 200 25% 12%;
+    --popover-foreground: 230 30% 12%;
 
-    --primary: 153 60% 28%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 215 70% 15%;
+    --primary-foreground: 39 30% 94%;
 
-    --secondary: 24 90% 52%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 40 82% 53%;
+    --secondary-foreground: 215 70% 15%;
 
-    --muted: 40 20% 93%;
-    --muted-foreground: 200 10% 45%;
+    --muted: 39 20% 90%;
+    --muted-foreground: 215 15% 45%;
 
-    --accent: 153 40% 92%;
-    --accent-foreground: 153 60% 22%;
+    --accent: 185 75% 30%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 4 72% 47%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 200 15% 88%;
-    --input: 200 15% 88%;
-    --ring: 153 60% 28%;
+    --border: 39 20% 85%;
+    --input: 39 20% 85%;
+    --ring: 40 82% 53%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 153 60% 22%;
-    --sidebar-foreground: 153 10% 92%;
-    --sidebar-primary: 24 90% 52%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 153 50% 28%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 153 40% 30%;
-    --sidebar-ring: 24 90% 52%;
+    --sidebar-background: 215 70% 15%;
+    --sidebar-foreground: 39 30% 94%;
+    --sidebar-primary: 40 82% 53%;
+    --sidebar-primary-foreground: 215 70% 15%;
+    --sidebar-accent: 215 60% 22%;
+    --sidebar-accent-foreground: 39 30% 94%;
+    --sidebar-border: 215 50% 22%;
+    --sidebar-ring: 40 82% 53%;
 
     --success: 153 60% 38%;
     --success-foreground: 0 0% 100%;
 
-    --saffron: 24 90% 52%;
-    --saffron-foreground: 0 0% 100%;
+    --gold: 40 82% 53%;
+    --gold-foreground: 215 70% 15%;
 
-    --font-heading: 'Outfit', sans-serif;
-    --font-body: 'DM Sans', sans-serif;
+    --vermillion: 4 72% 47%;
+    --vermillion-foreground: 0 0% 100%;
+
+    --teal: 185 75% 30%;
+    --teal-foreground: 0 0% 100%;
+
+    --sandstone: 39 35% 95%;
+
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Inter', sans-serif;
   }
 
   .dark {
-    --background: 200 25% 8%;
-    --foreground: 40 20% 95%;
-    --card: 200 20% 12%;
-    --card-foreground: 40 20% 95%;
-    --popover: 200 20% 12%;
-    --popover-foreground: 40 20% 95%;
-    --primary: 153 60% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 24 90% 52%;
+    --background: 215 70% 8%;
+    --foreground: 39 30% 94%;
+
+    --card: 215 55% 12%;
+    --card-foreground: 39 30% 94%;
+
+    --popover: 215 55% 12%;
+    --popover-foreground: 39 30% 94%;
+
+    --primary: 40 82% 53%;
+    --primary-foreground: 215 70% 10%;
+
+    --secondary: 4 72% 47%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 200 15% 18%;
-    --muted-foreground: 200 10% 60%;
-    --accent: 153 30% 18%;
-    --accent-foreground: 153 40% 80%;
-    --destructive: 0 62.8% 30.6%;
+
+    --muted: 215 40% 18%;
+    --muted-foreground: 39 15% 60%;
+
+    --accent: 185 60% 35%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 4 62% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 200 15% 20%;
-    --input: 200 15% 20%;
-    --ring: 153 60% 40%;
-    --sidebar-background: 200 25% 6%;
-    --sidebar-foreground: 153 10% 92%;
-    --sidebar-primary: 24 90% 52%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 200 20% 12%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 200 15% 15%;
-    --sidebar-ring: 24 90% 52%;
+
+    --border: 215 30% 20%;
+    --input: 215 30% 20%;
+    --ring: 40 82% 53%;
+
+    --sidebar-background: 215 75% 6%;
+    --sidebar-foreground: 39 30% 94%;
+    --sidebar-primary: 40 82% 53%;
+    --sidebar-primary-foreground: 215 70% 10%;
+    --sidebar-accent: 215 55% 14%;
+    --sidebar-accent-foreground: 39 30% 94%;
+    --sidebar-border: 215 40% 15%;
+    --sidebar-ring: 40 82% 53%;
+
     --success: 153 60% 38%;
     --success-foreground: 0 0% 100%;
-    --saffron: 24 90% 52%;
-    --saffron-foreground: 0 0% 100%;
+
+    --gold: 40 82% 53%;
+    --gold-foreground: 215 70% 10%;
+
+    --vermillion: 4 72% 47%;
+    --vermillion-foreground: 0 0% 100%;
+
+    --teal: 185 60% 35%;
+    --teal-foreground: 0 0% 100%;
+
+    --sandstone: 215 70% 8%;
   }
 }
 
@@ -104,28 +129,127 @@
 }
 
 @layer components {
-  .step-card {
-    @apply bg-card rounded-xl border border-border shadow-sm p-6 md:p-8;
+  /* Jaali lattice pattern for sidebar */
+  .jaali-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E8A820' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   }
+
+  /* Dot grid pattern */
+  .dot-grid {
+    background-image: radial-gradient(circle, hsl(40 82% 53% / 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .step-card {
+    @apply bg-card rounded-xl border border-border shadow-sm p-6 md:p-8 transition-all;
+    border-color: hsl(var(--border));
+  }
+  .step-card:hover {
+    border-color: hsl(var(--gold) / 0.3);
+    box-shadow: 0 4px 20px -4px hsl(var(--gold) / 0.08);
+  }
+
   .field-label {
-    @apply block text-sm font-medium text-foreground mb-1.5;
+    @apply block text-sm font-medium text-foreground mb-1.5 tracking-wide;
   }
   .field-input {
-    @apply w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-primary transition-colors;
+    @apply w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 focus:border-ring transition-all;
   }
   .field-error {
-    @apply text-destructive text-xs mt-1;
+    @apply text-destructive text-xs mt-1 font-medium;
   }
   .chip-tag {
-    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-accent text-accent-foreground border border-primary/20;
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+    background: hsl(var(--teal) / 0.12);
+    color: hsl(var(--teal));
+    border: 1px solid hsl(var(--teal) / 0.25);
   }
+  .chip-tag-gold {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+    background: hsl(var(--gold) / 0.12);
+    color: hsl(var(--gold));
+    border: 1px solid hsl(var(--gold) / 0.25);
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:pointer-events-none;
+    background: linear-gradient(135deg, hsl(var(--gold)), hsl(var(--vermillion)));
+    color: white;
+    box-shadow: 0 4px 15px -3px hsl(var(--gold) / 0.4);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 6px 20px -3px hsl(var(--gold) / 0.6);
+    transform: translateY(-1px);
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-secondary text-secondary-foreground px-6 py-2.5 text-sm font-semibold hover:bg-secondary/90 transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold transition-all;
+    background: linear-gradient(135deg, hsl(var(--gold)), hsl(var(--vermillion)));
+    color: white;
+    box-shadow: 0 4px 15px -3px hsl(var(--vermillion) / 0.4);
+  }
+  .btn-secondary:hover {
+    box-shadow: 0 6px 20px -3px hsl(var(--vermillion) / 0.6);
+    transform: translateY(-1px);
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background text-foreground px-6 py-2.5 text-sm font-medium hover:bg-muted transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card text-foreground px-7 py-2.5 text-sm font-medium hover:bg-muted transition-all;
+  }
+  .btn-outline:hover {
+    border-color: hsl(var(--gold) / 0.4);
+  }
+
+  /* File upload zone with Indian corner brackets */
+  .upload-zone {
+    @apply relative rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 text-center transition-all cursor-pointer;
+  }
+  .upload-zone:hover {
+    border-color: hsl(var(--gold) / 0.6);
+    background: hsl(var(--gold) / 0.03);
+  }
+
+  /* Section label styling like Sarvam AI */
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground;
+  }
+
+  /* Shimmer animation for sidebar hover */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .shimmer-hover:hover {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(var(--gold) / 0.08) 25%,
+      hsl(var(--gold) / 0.15) 50%,
+      hsl(var(--gold) / 0.08) 75%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out;
+  }
+
+  /* OTP shake */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .otp-shake {
+    animation: shake 0.4s ease-in-out;
+  }
+
+  /* Gold checkmark draw */
+  @keyframes draw-check {
+    0% { stroke-dashoffset: 50; }
+    100% { stroke-dashoffset: 0; }
+  }
+  .draw-checkmark {
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: draw-check 0.8s ease-out 0.3s forwards;
   }
 }

@@ -8,8 +8,11 @@ interface StepProps {
 
 const StepLocation = ({ data, onChange, errors }: StepProps) => {
   return (
-    <div className="step-card space-y-5">
-      <h2 className="font-heading text-xl font-bold text-foreground">Location & Contact Details</h2>
+    <div className="step-card space-y-5 animate-slide-in-right">
+      <div>
+        <p className="section-label mb-1">Step 2</p>
+        <h2 className="font-heading text-xl font-bold text-foreground">Location & Contact Details</h2>
+      </div>
 
       <div>
         <label className="field-label">Full Address *</label>
@@ -50,7 +53,7 @@ const StepLocation = ({ data, onChange, errors }: StepProps) => {
 
       <div>
         <label className="field-label">Email Address *</label>
-        <input className="field-input" type="email" placeholder="admin@hospital.com" value={data.email} onChange={(e) => onChange({ email: e.target.value })} />
+        <input className="field-input" type="email" placeholder="info@hospital.com" value={data.email} onChange={(e) => onChange({ email: e.target.value })} />
         {errors.email && <p className="field-error">{errors.email}</p>}
       </div>
 
