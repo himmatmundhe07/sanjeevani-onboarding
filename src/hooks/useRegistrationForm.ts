@@ -52,7 +52,7 @@ const validators: Record<number, (data: HospitalFormData) => Errors> = {
   },
 };
 
-export type VerificationPhase = 'form' | 'email_otp' | 'phone_otp' | 'submitting' | 'success';
+export type VerificationPhase = 'form' | 'submitting' | 'success';
 
 export const useRegistrationForm = () => {
   const [step, setStep] = useState(1);
