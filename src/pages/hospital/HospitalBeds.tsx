@@ -96,18 +96,20 @@ const HospitalBeds = () => {
           <p className="text-[14px]" style={{ color: '#64748B' }}>No beds configured. Click "Add Bed" to get started.</p>
         </div>
       ) : (
-        Object.entries(wardMap).map(([ward, wardBeds]) => (
+        Object.entries(wardMap).map(([ward, wardBeds]) => {
+          const typedBeds = wardBeds as any[];
+          return (
           <div key={ward} className="bg-white rounded-xl border overflow-hidden" style={{ borderColor: '#E2EEF1' }}>
             <JharokhaArch color="#F59E0B" opacity={0.18} />
             <div className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[15px] font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>{ward}</h3>
                 <span className="text-[12px]" style={{ color: '#64748B' }}>
-                  {wardBeds.length} beds · {wardBeds.filter((b: any) => b.status === 'Occupied').length} occupied · {wardBeds.filter((b: any) => b.status === 'Available').length} available
+                  {typedBeds.length} beds · {typedBeds.filter((b: any) => b.status === 'Occupied').length} occupied · {typedBeds.filter((b: any) => b.status === 'Available').length} available
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {wardBeds.map((bed: any) => {
+                {typedBeds.map((bed: any) => {
                   const sc = statusColors[bed.status] || statusColors.Available;
                   return (
                     <div key={bed.id} className="w-14 h-14 rounded-lg flex flex-col items-center justify-center text-[10px] font-medium border-2 cursor-pointer hover:shadow-sm transition-all"
