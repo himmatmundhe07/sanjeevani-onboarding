@@ -27,6 +27,7 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
+  const navigate = useNavigate();
 
   if (!open) return null;
 
