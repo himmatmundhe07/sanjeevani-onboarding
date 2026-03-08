@@ -6,7 +6,7 @@ import StepInfrastructure from '@/components/registration/StepInfrastructure';
 import StepSpecializations from '@/components/registration/StepSpecializations';
 import StepAdminAccount from '@/components/registration/StepAdminAccount';
 import SuccessScreen from '@/components/registration/SuccessScreen';
-import OTPVerificationModal from '@/components/registration/OTPVerificationModal';
+
 import JharokhaFrame from '@/components/registration/JharokhaFrame';
 import { useRegistrationForm } from '@/hooks/useRegistrationForm';
 import { STEPS } from '@/types/registration';
@@ -18,10 +18,7 @@ const Index = () => {
     step, formData, errors, phase, hospitalId, isSubmitting,
     licenseIdStatus, adminEmailStatus,
     updateForm, next, back, submit,
-    verifyEmailOtp, verifyPhoneOtp,
-    resendEmailOtp, resendPhoneOtp,
     checkLicenseId, checkAdminEmail,
-    skipPhoneVerification,
   } = useRegistrationForm();
 
   const renderStep = () => {
@@ -126,24 +123,6 @@ const Index = () => {
         </footer>
       </main>
 
-      {/* OTP Modals */}
-      {phase === 'email_otp' && (
-        <OTPVerificationModal
-          type="email"
-          target={formData.adminEmail}
-          onVerify={verifyEmailOtp}
-          onResend={resendEmailOtp}
-        />
-      )}
-      {phase === 'phone_otp' && (
-        <OTPVerificationModal
-          type="phone"
-          target={formData.phone}
-          onVerify={verifyPhoneOtp}
-          onResend={resendPhoneOtp}
-          onSkip={skipPhoneVerification}
-        />
-      )}
     </div>
   );
 };

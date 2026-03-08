@@ -141,12 +141,12 @@ export const useRegistrationForm = () => {
     return data.path;
   };
 
-  // Step 5 submit: create auth user → email OTP
+  // Step 5 submit: create auth user → directly insert hospital record
   const submit = useCallback(async () => {
     if (!validateStep()) return;
     setIsSubmitting(true);
     try {
-      // Create auth user
+      // Create auth user (email confirmation disabled)
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.adminEmail,
         password: formData.password,
@@ -162,8 +162,8 @@ export const useRegistrationForm = () => {
       if (!authData.user) throw new Error('User creation failed');
 
       setUserId(authData.user.id);
-      setPhase('email_otp');
-      toast.success('Verification code sent to your email');
+      // Skip OTP, go directly to inserting hospital record
+      await insertHospitalRecord();
     } catch (err: any) {
       toast.error(err.message || 'Registration failed');
     } finally {

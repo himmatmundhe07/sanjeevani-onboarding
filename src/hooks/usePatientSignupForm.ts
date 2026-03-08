@@ -196,7 +196,7 @@ export const usePatientSignupForm = () => {
       if (error) throw error;
       setPatientId(data?.id || null);
       setPhase('success');
-      toast.success('Account created! Please check your email to confirm.');
+      toast.success('Account created successfully!');
     } catch (err: any) {
       toast.error(err.message || 'Registration failed');
     } finally {
