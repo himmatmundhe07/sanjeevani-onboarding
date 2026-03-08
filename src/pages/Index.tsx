@@ -7,6 +7,7 @@ import StepSpecializations from '@/components/registration/StepSpecializations';
 import StepAdminAccount from '@/components/registration/StepAdminAccount';
 import SuccessScreen from '@/components/registration/SuccessScreen';
 import OTPVerificationModal from '@/components/registration/OTPVerificationModal';
+import JharokhaFrame from '@/components/registration/JharokhaFrame';
 import { useRegistrationForm } from '@/hooks/useRegistrationForm';
 import { STEPS } from '@/types/registration';
 import { ArrowLeft, ArrowRight, Send, Loader2 } from 'lucide-react';
