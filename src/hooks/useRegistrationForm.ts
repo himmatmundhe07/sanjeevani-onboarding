@@ -260,9 +260,6 @@ export const useRegistrationForm = () => {
     step, formData, errors, phase, userId, hospitalId, isSubmitting,
     licenseIdStatus, adminEmailStatus,
     updateForm, next, back, submit,
-    verifyEmailOtp, verifyPhoneOtp,
-    resendEmailOtp, resendPhoneOtp,
     checkLicenseId, checkAdminEmail,
-    skipPhoneVerification,
   };
 };

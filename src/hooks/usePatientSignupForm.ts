@@ -124,29 +124,39 @@ export const usePatientSignupForm = () => {
     if (!validateStep()) return;
     setIsSubmitting(true);
     try {
-      // Create auth user
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: { full_name: formData.fullName, role: 'patient' },
+      // Create auth user without email verification flow
+      const { data: createdUserData, error: createUserError } = await supabase.functions.invoke('create-auth-user', {
+        body: {
+          email: formData.email,
+          password: formData.password,
+          metadata: { full_name: formData.fullName, role: 'patient' },
         },
       });
-      if (authError) throw authError;
-      if (!authData.user) throw new Error('User creation failed');
+
+      if (createUserError) throw createUserError;
+      if (!createdUserData?.userId) throw new Error('User creation failed');
+
+      // Sign in immediately after creation
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      });
+      if (signInError) throw signInError;
+
+      const createdUserId: string = createdUserData.userId;
 
       // Upload files
       let profilePhotoUrl = formData.profilePhotoUrl;
       let insuranceCardUrl = formData.insuranceCardUrl;
 
       if (formData.profilePhoto) {
-        const path = `${authData.user.id}/${Date.now()}.${formData.profilePhoto.name.split('.').pop()}`;
+        const path = `${createdUserId}/${Date.now()}.${formData.profilePhoto.name.split('.').pop()}`;
         const uploadedPath = await uploadFile('patient-photos', path, formData.profilePhoto);
         const { data: { publicUrl } } = supabase.storage.from('patient-photos').getPublicUrl(uploadedPath);
         profilePhotoUrl = publicUrl;
       }
       if (formData.insuranceCardFile) {
-        const path = `${authData.user.id}/${Date.now()}.${formData.insuranceCardFile.name.split('.').pop()}`;
+        const path = `${createdUserId}/${Date.now()}.${formData.insuranceCardFile.name.split('.').pop()}`;
         insuranceCardUrl = await uploadFile('patient-documents', path, formData.insuranceCardFile);
       }
 
@@ -190,7 +200,7 @@ export const usePatientSignupForm = () => {
         ayushman_beneficiary_id: formData.ayushmanBeneficiaryId || null,
         state_scheme_name: formData.stateSchemeName || null,
         state_scheme_id: formData.stateSchemeId || null,
-        supabase_user_id: authData.user.id,
+        supabase_user_id: createdUserId,
       }]).select('id').single();
 
       if (error) throw error;
