@@ -80,7 +80,9 @@ const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
         </div>
       </div>
 
-      <div>
+      {/* Element 4 — Mandana diamond divider */}
+      <div className="mandana-divider" role="separator" aria-hidden="true" />
+
         <h3 className="section-label mb-3">Services</h3>
         <div className="space-y-3">
           <ToggleField label="24/7 Emergency Service" value={data.emergency24x7} field="emergency24x7" onChange={onChange} />

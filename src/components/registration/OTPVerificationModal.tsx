@@ -185,6 +185,7 @@ const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPV
             </button>
           </div>
         )}
+        </div>{/* close inner dashed frame */}
       </div>
     </div>
   );

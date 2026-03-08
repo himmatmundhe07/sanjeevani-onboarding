@@ -92,21 +92,24 @@ const SuccessScreen = ({ hospitalId, formData }: SuccessScreenProps) => {
 
   return (
     <div className="step-card flex flex-col items-center text-center py-12 px-6 animate-fade-up">
-      {/* Animated gold checkmark */}
-      <div className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
-        style={{ background: 'linear-gradient(135deg, hsl(var(--gold) / 0.15), hsl(var(--teal) / 0.1))' }}>
-        <svg viewBox="0 0 52 52" className="w-14 h-14">
-          <circle cx="26" cy="26" r="25" fill="none" stroke="hsl(var(--gold))" strokeWidth="2" opacity="0.3" />
-          <path
-            className="draw-checkmark"
-            fill="none"
-            stroke="hsl(var(--gold))"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M14 27l8 8 16-16"
-          />
-        </svg>
+      {/* Element 9 — Rangoli glow behind checkmark */}
+      <div className="relative w-24 h-24 flex items-center justify-center mb-6">
+        <div className="rangoli-glow absolute inset-0 m-auto" style={{ width: 200, height: 200, top: -38, left: -38 }} />
+        <div className="relative z-10 w-24 h-24 rounded-full flex items-center justify-center"
+          style={{ background: 'linear-gradient(135deg, hsl(var(--gold) / 0.15), hsl(var(--teal) / 0.1))' }}>
+          <svg viewBox="0 0 52 52" className="w-14 h-14">
+            <circle cx="26" cy="26" r="25" fill="none" stroke="hsl(var(--gold))" strokeWidth="2" opacity="0.3" />
+            <path
+              className="draw-checkmark"
+              fill="none"
+              stroke="hsl(var(--gold))"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M14 27l8 8 16-16"
+            />
+          </svg>
+        </div>
       </div>
 
       {/* Bilingual message */}

@@ -128,10 +128,27 @@
   }
 }
 
-@layer components {
-  /* Jaali lattice pattern for sidebar */
+  /* Element 6 — Leheriya stripe at page top */
+  .leheriya-stripe {
+    background: repeating-linear-gradient(
+      45deg,
+      hsl(var(--teal)),
+      hsl(var(--teal)) 6px,
+      hsl(var(--gold)) 6px,
+      hsl(var(--gold)) 12px,
+      hsl(var(--success)) 12px,
+      hsl(var(--success)) 18px
+    );
+    height: 4px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    z-index: 100;
+  }
+
+  /* Element 1 — Jaali lattice pattern for sidebar */
   .jaali-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E8A820' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(8,145,178,0.12)' stroke-width='0.8'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20Z'/%3E%3Cellipse cx='20' cy='12' rx='4' ry='6'/%3E%3Cellipse cx='20' cy='28' rx='4' ry='6'/%3E%3Cellipse cx='12' cy='20' rx='6' ry='4'/%3E%3Cellipse cx='28' cy='20' rx='6' ry='4'/%3E%3C/g%3E%3C/svg%3E");
   }
 
   /* Dot grid pattern */
@@ -147,6 +164,18 @@
   .step-card:hover {
     border-color: hsl(var(--gold) / 0.3);
     box-shadow: 0 4px 20px -4px hsl(var(--gold) / 0.08);
+  }
+
+  /* Element 4 — Mandana diamond divider */
+  .mandana-divider {
+    border: none;
+    height: 1px;
+    width: 100%;
+    margin: 20px 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='24' height='8' viewBox='0 0 24 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 0L8 4L4 8L0 4Z' fill='rgba(245,158,11,0.3)'/%3E%3Cpath d='M16 0L20 4L16 8L12 4Z' fill='rgba(245,158,11,0.3)'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: center;
+    background-size: 24px 8px;
   }
 
   .field-label {
@@ -198,7 +227,7 @@
     border-color: hsl(var(--gold) / 0.4);
   }
 
-  /* File upload zone with Indian corner brackets */
+  /* File upload zone */
   .upload-zone {
     @apply relative rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 text-center transition-all cursor-pointer;
   }
@@ -207,7 +236,6 @@
     background: hsl(var(--gold) / 0.03);
   }
 
-  /* Section label styling like Sarvam AI */
   .section-label {
     @apply text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground;
   }
@@ -251,5 +279,33 @@
     stroke-dasharray: 50;
     stroke-dashoffset: 50;
     animation: draw-check 0.8s ease-out 0.3s forwards;
+  }
+
+  /* Element 9 — Rangoli glow behind success checkmark */
+  .rangoli-glow {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: conic-gradient(
+      rgba(245, 158, 11, 0.08) 0deg,
+      transparent 22deg,
+      rgba(8, 145, 178, 0.06) 45deg,
+      transparent 67deg,
+      rgba(245, 158, 11, 0.08) 90deg,
+      transparent 112deg,
+      rgba(8, 145, 178, 0.06) 135deg,
+      transparent 157deg,
+      rgba(245, 158, 11, 0.08) 180deg,
+      transparent 202deg,
+      rgba(8, 145, 178, 0.06) 225deg,
+      transparent 247deg,
+      rgba(245, 158, 11, 0.08) 270deg,
+      transparent 292deg,
+      rgba(8, 145, 178, 0.06) 315deg,
+      transparent 337deg,
+      rgba(245, 158, 11, 0.08) 360deg
+    );
+    z-index: 0;
   }
 }
