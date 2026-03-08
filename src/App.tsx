@@ -37,7 +37,16 @@ const App = () => (
           <Route path="/register" element={<HospitalRegistration />} />
           <Route path="/patient/signup" element={<PatientSignup />} />
           <Route path="/patient/login" element={<PatientLogin />} />
-          <Route path="/patient/dashboard" element={<ComingSoon />} />
+          {/* Patient dashboard routes */}
+          <Route path="/patient/dashboard" element={<PatientDashboardLayout />}>
+            <Route index element={<PatientOverview />} />
+            <Route path="records" element={<PatientRecords />} />
+            <Route path="reports" element={<PatientReports />} />
+            <Route path="appointments" element={<PatientAppointments />} />
+            <Route path="find" element={<PatientFindDoctors />} />
+            <Route path="emergency" element={<PatientEmergency />} />
+            <Route path="settings" element={<PatientSettings />} />
+          </Route>
           <Route path="/patient/reset-password" element={<ComingSoon />} />
           <Route path="/hospital/login" element={<ComingSoon />} />
           {/* Admin routes */}
