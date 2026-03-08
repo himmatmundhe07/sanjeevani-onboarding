@@ -15,6 +15,14 @@ import HospitalApprovals from "./pages/admin/HospitalApprovals";
 import Patients from "./pages/admin/Patients";
 import ActivityLog from "./pages/admin/ActivityLog";
 import AdminSettings from "./pages/admin/AdminSettings";
+import PatientDashboardLayout from "./pages/patient/PatientDashboardLayout";
+import PatientOverview from "./pages/patient/PatientOverview";
+import PatientRecords from "./pages/patient/PatientRecords";
+import PatientReports from "./pages/patient/PatientReports";
+import PatientAppointments from "./pages/patient/PatientAppointments";
+import PatientFindDoctors from "./pages/patient/PatientFindDoctors";
+import PatientEmergency from "./pages/patient/PatientEmergency";
+import PatientSettings from "./pages/patient/PatientSettings";
 
 const queryClient = new QueryClient();
 
