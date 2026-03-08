@@ -273,7 +273,11 @@ export type Database = {
           bed_number: string | null
           created_at: string | null
           diagnosis: string | null
+          discharge_condition: string | null
+          discharge_summary: string | null
           discharged_at: string | null
+          follow_up_date: string | null
+          follow_up_doctor: string | null
           hospital_id: string
           id: string
           notes: Json | null
@@ -289,7 +293,11 @@ export type Database = {
           bed_number?: string | null
           created_at?: string | null
           diagnosis?: string | null
+          discharge_condition?: string | null
+          discharge_summary?: string | null
           discharged_at?: string | null
+          follow_up_date?: string | null
+          follow_up_doctor?: string | null
           hospital_id: string
           id?: string
           notes?: Json | null
@@ -305,7 +313,11 @@ export type Database = {
           bed_number?: string | null
           created_at?: string | null
           diagnosis?: string | null
+          discharge_condition?: string | null
+          discharge_summary?: string | null
           discharged_at?: string | null
+          follow_up_date?: string | null
+          follow_up_doctor?: string | null
           hospital_id?: string
           id?: string
           notes?: Json | null
@@ -535,6 +547,9 @@ export type Database = {
         Row: {
           appointment_date: string
           appointment_time: string | null
+          appointment_type: string | null
+          booked_by: string | null
+          cancellation_reason: string | null
           created_at: string | null
           doctor_name: string
           hospital_id: string | null
@@ -545,10 +560,14 @@ export type Database = {
           reason: string | null
           specialization: string | null
           status: string | null
+          updated_at: string | null
         }
         Insert: {
           appointment_date: string
           appointment_time?: string | null
+          appointment_type?: string | null
+          booked_by?: string | null
+          cancellation_reason?: string | null
           created_at?: string | null
           doctor_name: string
           hospital_id?: string | null
@@ -559,10 +578,14 @@ export type Database = {
           reason?: string | null
           specialization?: string | null
           status?: string | null
+          updated_at?: string | null
         }
         Update: {
           appointment_date?: string
           appointment_time?: string | null
+          appointment_type?: string | null
+          booked_by?: string | null
+          cancellation_reason?: string | null
           created_at?: string | null
           doctor_name?: string
           hospital_id?: string | null
@@ -573,6 +596,7 @@ export type Database = {
           reason?: string | null
           specialization?: string | null
           status?: string | null
+          updated_at?: string | null
         }
         Relationships: [
           {
@@ -882,6 +906,9 @@ export type Database = {
           hospital_id: string | null
           id: string
           patient_id: string
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
           scan_location: string | null
           scanned_at: string | null
           scanned_by: string | null
@@ -891,6 +918,9 @@ export type Database = {
           hospital_id?: string | null
           id?: string
           patient_id: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           scan_location?: string | null
           scanned_at?: string | null
           scanned_by?: string | null
@@ -900,6 +930,9 @@ export type Database = {
           hospital_id?: string | null
           id?: string
           patient_id?: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           scan_location?: string | null
           scanned_at?: string | null
           scanned_by?: string | null
@@ -917,6 +950,61 @@ export type Database = {
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      treatment_notes: {
+        Row: {
+          created_at: string | null
+          hospital_id: string | null
+          id: string
+          note: string
+          patient_id: string
+          staff_id: string | null
+          staff_name: string
+          staff_role: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          hospital_id?: string | null
+          id?: string
+          note: string
+          patient_id: string
+          staff_id?: string | null
+          staff_name: string
+          staff_role?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          hospital_id?: string | null
+          id?: string
+          note?: string
+          patient_id?: string
+          staff_id?: string | null
+          staff_name?: string
+          staff_role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treatment_notes_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatment_notes_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treatment_notes_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_staff"
             referencedColumns: ["id"]
           },
         ]
