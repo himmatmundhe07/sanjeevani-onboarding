@@ -123,24 +123,6 @@ const HospitalRegistration = () => {
         </footer>
       </main>
 
-      {/* OTP Modals */}
-      {phase === 'email_otp' && (
-        <OTPVerificationModal
-          type="email"
-          target={formData.adminEmail}
-          onVerify={verifyEmailOtp}
-          onResend={resendEmailOtp}
-        />
-      )}
-      {phase === 'phone_otp' && (
-        <OTPVerificationModal
-          type="phone"
-          target={formData.phone}
-          onVerify={verifyPhoneOtp}
-          onResend={resendPhoneOtp}
-          onSkip={skipPhoneVerification}
-        />
-      )}
     </div>
   );
 };
