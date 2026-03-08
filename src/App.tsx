@@ -23,6 +23,20 @@ import PatientAppointments from "./pages/patient/PatientAppointments";
 import PatientFindDoctors from "./pages/patient/PatientFindDoctors";
 import PatientEmergency from "./pages/patient/PatientEmergency";
 import PatientSettings from "./pages/patient/PatientSettings";
+import HospitalDashboardLayout from "./pages/hospital/HospitalDashboardLayout";
+import HospitalOverview from "./pages/hospital/HospitalOverview";
+import HospitalPatients from "./pages/hospital/HospitalPatients";
+import HospitalAppointments from "./pages/hospital/HospitalAppointments";
+import HospitalEmergency from "./pages/hospital/HospitalEmergency";
+import HospitalBeds from "./pages/hospital/HospitalBeds";
+import HospitalStaff from "./pages/hospital/HospitalStaff";
+import HospitalInventory from "./pages/hospital/HospitalInventory";
+import HospitalBilling from "./pages/hospital/HospitalBilling";
+import HospitalAnalytics from "./pages/hospital/HospitalAnalytics";
+import HospitalDocuments from "./pages/hospital/HospitalDocuments";
+import HospitalSettings from "./pages/hospital/HospitalSettings";
+import HospitalPending from "./pages/hospital/HospitalPending";
+import HospitalRejected from "./pages/hospital/HospitalRejected";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +63,22 @@ const App = () => (
           </Route>
           <Route path="/patient/reset-password" element={<ComingSoon />} />
           <Route path="/hospital/login" element={<ComingSoon />} />
+          <Route path="/hospital/pending" element={<HospitalPending />} />
+          <Route path="/hospital/rejected" element={<HospitalRejected />} />
+          {/* Hospital dashboard routes */}
+          <Route path="/hospital/dashboard" element={<HospitalDashboardLayout />}>
+            <Route index element={<HospitalOverview />} />
+            <Route path="patients" element={<HospitalPatients />} />
+            <Route path="appointments" element={<HospitalAppointments />} />
+            <Route path="emergency" element={<HospitalEmergency />} />
+            <Route path="beds" element={<HospitalBeds />} />
+            <Route path="staff" element={<HospitalStaff />} />
+            <Route path="inventory" element={<HospitalInventory />} />
+            <Route path="billing" element={<HospitalBilling />} />
+            <Route path="analytics" element={<HospitalAnalytics />} />
+            <Route path="documents" element={<HospitalDocuments />} />
+            <Route path="settings" element={<HospitalSettings />} />
+          </Route>
           {/* Admin routes */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="dashboard" element={<Overview />} />
