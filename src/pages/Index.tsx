@@ -7,6 +7,7 @@ import StepSpecializations from '@/components/registration/StepSpecializations';
 import StepAdminAccount from '@/components/registration/StepAdminAccount';
 import SuccessScreen from '@/components/registration/SuccessScreen';
 import OTPVerificationModal from '@/components/registration/OTPVerificationModal';
+import JharokhaFrame from '@/components/registration/JharokhaFrame';
 import { useRegistrationForm } from '@/hooks/useRegistrationForm';
 import { STEPS } from '@/types/registration';
 import { ArrowLeft, ArrowRight, Send, Loader2 } from 'lucide-react';
@@ -36,9 +37,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex">
+      {/* Element 6 — Leheriya stripe */}
+      <div className="leheriya-stripe" />
       <RegistrationSidebar currentStep={step} />
 
-      <main className="flex-1 lg:ml-80">
+      <main className="flex-1 lg:ml-80 pt-[4px]">
         {/* Mobile header */}
         <div className="lg:hidden flex items-center gap-3 p-4 border-b border-border bg-primary text-primary-foreground">
           <img src={sanjeevaniLogo} alt="Sanjeevani" className="w-10 h-10 rounded-lg" />
@@ -70,42 +73,45 @@ const Index = () => {
 
               <ProgressBar currentStep={step} />
 
-              <form onSubmit={(e) => e.preventDefault()}>
-                {renderStep()}
+              {/* Element 3 — Jharokha frame wrapping form */}
+              <JharokhaFrame>
+                <form onSubmit={(e) => e.preventDefault()}>
+                  {renderStep()}
 
-                <div className="flex items-center justify-between mt-6 pb-8">
-                  {step > 1 ? (
-                    <button type="button" onClick={back} className="btn-outline">
-                      <ArrowLeft className="w-4 h-4" /> Back
-                    </button>
-                  ) : (
-                    <div />
-                  )}
+                  <div className="flex items-center justify-between mt-6 pb-8">
+                    {step > 1 ? (
+                      <button type="button" onClick={back} className="btn-outline">
+                        <ArrowLeft className="w-4 h-4" /> Back
+                      </button>
+                    ) : (
+                      <div />
+                    )}
 
-                  {step < STEPS.length ? (
-                    <button type="button" onClick={next} className="btn-primary">
-                      Next <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={submit}
-                      disabled={isSubmitting}
-                      className="btn-secondary"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Creating Account...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" /> Submit Registration
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-              </form>
+                    {step < STEPS.length ? (
+                      <button type="button" onClick={next} className="btn-primary">
+                        Next <ArrowRight className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={submit}
+                        disabled={isSubmitting}
+                        className="btn-secondary"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" /> Creating Account...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" /> Submit Registration
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </JharokhaFrame>
             </>
           )}
         </div>

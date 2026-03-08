@@ -96,14 +96,23 @@ const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPV
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm">
-      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 p-8 animate-fade-up">
-        {/* Icon */}
-        <div className="flex justify-center mb-6">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, hsl(var(--gold) / 0.15), hsl(var(--teal) / 0.15))' }}>
-            <Icon className="w-8 h-8 text-gold" />
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-up overflow-hidden">
+        {/* Element 8 — Jharokha arch at top of modal */}
+        <svg width="100%" height="20" viewBox="0 0 400 20" preserveAspectRatio="none">
+          <rect x="8" y="4" width="3" height="16" rx="1" fill="#E8A820" fillOpacity="0.2"/>
+          <rect x="389" y="4" width="3" height="16" rx="1" fill="#E8A820" fillOpacity="0.2"/>
+          <path d="M50 20 Q120 20 160 6 Q190 0 200 0 Q210 0 240 6 Q280 20 350 20" fill="none" stroke="#E8A820" strokeOpacity="0.2" strokeWidth="1.5"/>
+        </svg>
+
+        {/* Inner dashed amber frame */}
+        <div className="mx-3 mb-3 p-5 rounded-lg" style={{ border: '1px dashed rgba(232,168,32,0.4)', margin: '0 12px 12px' }}>
+          {/* Icon */}
+          <div className="flex justify-center mb-6">
+            <div className="w-16 h-16 rounded-full flex items-center justify-center"
+              style={{ background: 'linear-gradient(135deg, hsl(var(--gold) / 0.15), hsl(var(--teal) / 0.15))' }}>
+              <Icon className="w-8 h-8 text-gold" />
+            </div>
           </div>
-        </div>
 
         <h2 className="font-heading text-2xl font-bold text-center text-foreground mb-2">
           {type === 'email' ? 'Verify Your Email' : 'Verify Your Mobile Number'}
@@ -176,6 +185,7 @@ const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip }: OTPV
             </button>
           </div>
         )}
+        </div>{/* close inner dashed frame */}
       </div>
     </div>
   );

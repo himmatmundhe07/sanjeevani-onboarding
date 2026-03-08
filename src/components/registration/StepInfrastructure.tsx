@@ -65,6 +65,9 @@ const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
         </div>
       </div>
 
+      {/* Element 4 — Mandana diamond divider */}
+      <div className="mandana-divider" role="separator" aria-hidden="true" />
+
       <div>
         <h3 className="section-label mb-3">Bed & Facility Count</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -76,6 +79,9 @@ const StepInfrastructure = ({ data, onChange, errors }: StepProps) => {
           <NumberField label="Ambulances" value={data.ambulances} field="ambulances" onChange={onChange} />
         </div>
       </div>
+
+      {/* Element 4 — Mandana diamond divider */}
+      <div className="mandana-divider" role="separator" aria-hidden="true" />
 
       <div>
         <h3 className="section-label mb-3">Services</h3>
