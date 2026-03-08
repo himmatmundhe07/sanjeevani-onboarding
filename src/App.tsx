@@ -63,7 +63,7 @@ const App = () => (
             <Route path="settings" element={<PatientSettings />} />
           </Route>
           <Route path="/patient/reset-password" element={<ComingSoon />} />
-          <Route path="/hospital/login" element={<ComingSoon />} />
+          <Route path="/hospital/login" element={<HospitalLogin />} />
           <Route path="/hospital/pending" element={<HospitalPending />} />
           <Route path="/hospital/rejected" element={<HospitalRejected />} />
           {/* Hospital dashboard routes */}
