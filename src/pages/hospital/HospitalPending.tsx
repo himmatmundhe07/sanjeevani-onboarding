@@ -82,8 +82,12 @@ const HospitalPending = () => {
             </div>
           </div>
 
-          <button onClick={() => navigate('/')} className="inline-flex items-center gap-1 text-[13px]" style={{ color: '#64748B' }}>
-            <ArrowLeft size={14} /> Back to Home
+          <p className="text-[13px] mb-3" style={{ color: '#64748B' }}>
+            <a href="mailto:support@sanjeevani.in" className="hover:underline">Contact Support</a>
+          </p>
+
+          <button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="text-[13px] font-medium" style={{ color: '#EF4444' }}>
+            Log Out
           </button>
         </div>
       </div>
