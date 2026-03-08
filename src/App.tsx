@@ -15,6 +15,14 @@ import HospitalApprovals from "./pages/admin/HospitalApprovals";
 import Patients from "./pages/admin/Patients";
 import ActivityLog from "./pages/admin/ActivityLog";
 import AdminSettings from "./pages/admin/AdminSettings";
+import PatientDashboardLayout from "./pages/patient/PatientDashboardLayout";
+import PatientOverview from "./pages/patient/PatientOverview";
+import PatientRecords from "./pages/patient/PatientRecords";
+import PatientReports from "./pages/patient/PatientReports";
+import PatientAppointments from "./pages/patient/PatientAppointments";
+import PatientFindDoctors from "./pages/patient/PatientFindDoctors";
+import PatientEmergency from "./pages/patient/PatientEmergency";
+import PatientSettings from "./pages/patient/PatientSettings";
 
 const queryClient = new QueryClient();
 
@@ -29,7 +37,16 @@ const App = () => (
           <Route path="/register" element={<HospitalRegistration />} />
           <Route path="/patient/signup" element={<PatientSignup />} />
           <Route path="/patient/login" element={<PatientLogin />} />
-          <Route path="/patient/dashboard" element={<ComingSoon />} />
+          {/* Patient dashboard routes */}
+          <Route path="/patient/dashboard" element={<PatientDashboardLayout />}>
+            <Route index element={<PatientOverview />} />
+            <Route path="records" element={<PatientRecords />} />
+            <Route path="reports" element={<PatientReports />} />
+            <Route path="appointments" element={<PatientAppointments />} />
+            <Route path="find" element={<PatientFindDoctors />} />
+            <Route path="emergency" element={<PatientEmergency />} />
+            <Route path="settings" element={<PatientSettings />} />
+          </Route>
           <Route path="/patient/reset-password" element={<ComingSoon />} />
           <Route path="/hospital/login" element={<ComingSoon />} />
           {/* Admin routes */}
