@@ -52,7 +52,7 @@ const validators: Record<number, (data: HospitalFormData) => Errors> = {
   },
 };
 
-export type VerificationPhase = 'form' | 'email_otp' | 'phone_otp' | 'submitting' | 'success';
+export type VerificationPhase = 'form' | 'submitting' | 'success';
 
 export const useRegistrationForm = () => {
   const [step, setStep] = useState(1);
@@ -141,28 +141,36 @@ export const useRegistrationForm = () => {
     return data.path;
   };
 
-  // Step 5 submit: create auth user → directly insert hospital record
+  // Step 5 submit: create auth user (without email OTP) → insert hospital record
   const submit = useCallback(async () => {
     if (!validateStep()) return;
     setIsSubmitting(true);
     try {
-      // Create auth user (email confirmation disabled)
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.adminEmail,
-        password: formData.password,
-        options: {
-          data: {
+      const { data: createdUserData, error: createUserError } = await supabase.functions.invoke('create-auth-user', {
+        body: {
+          email: formData.adminEmail,
+          password: formData.password,
+          metadata: {
             full_name: formData.adminName,
             designation: formData.designation,
             role: 'hospital_admin',
           },
         },
       });
-      if (authError) throw authError;
-      if (!authData.user) throw new Error('User creation failed');
 
-      setUserId(authData.user.id);
-      // Skip OTP, go directly to inserting hospital record
+      if (createUserError) throw createUserError;
+      if (!createdUserData?.userId) throw new Error('User creation failed');
+
+      const createdUserId: string = createdUserData.userId;
+      setUserId(createdUserId);
+
+      // Sign in immediately with new account so RLS inserts succeed
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.adminEmail,
+        password: formData.password,
+      });
+      if (signInError) throw signInError;
+
       await insertHospitalRecord();
     } catch (err: any) {
       toast.error(err.message || 'Registration failed');
@@ -170,42 +178,6 @@ export const useRegistrationForm = () => {
       setIsSubmitting(false);
     }
   }, [validateStep, formData]);
-
-  // Verify email OTP
-  const verifyEmailOtp = useCallback(async (token: string) => {
-    try {
-      const { error } = await supabase.auth.verifyOtp({
-        email: formData.adminEmail,
-        token,
-        type: 'signup',
-      });
-      if (error) throw error;
-      setPhase('phone_otp');
-      toast.success('Email verified! Now verify your phone.');
-      // Send phone OTP
-      await supabase.auth.signInWithOtp({
-        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
-      });
-    } catch (err: any) {
-      throw err;
-    }
-  }, [formData.adminEmail, formData.phone]);
-
-  // Verify phone OTP
-  const verifyPhoneOtp = useCallback(async (token: string) => {
-    try {
-      const { error } = await supabase.auth.verifyOtp({
-        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
-        token,
-        type: 'sms',
-      });
-      if (error) throw error;
-      // Both verified → insert hospital record
-      await insertHospitalRecord();
-    } catch (err: any) {
-      throw err;
-    }
-  }, [formData]);
 
   const insertHospitalRecord = async () => {
     setPhase('submitting');
@@ -283,45 +255,11 @@ export const useRegistrationForm = () => {
     }
   };
 
-  // Resend email OTP
-  const resendEmailOtp = useCallback(async () => {
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: formData.adminEmail,
-      });
-      if (error) throw error;
-      toast.success('New verification code sent');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to resend code');
-    }
-  }, [formData.adminEmail]);
-
-  // Resend phone OTP
-  const resendPhoneOtp = useCallback(async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        phone: `+91${formData.phone.replace(/\D/g, '').slice(-10)}`,
-      });
-      if (error) throw error;
-      toast.success('New SMS code sent');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to resend SMS');
-    }
-  }, [formData.phone]);
-
-  // Skip phone verification (fallback if Twilio not configured)
-  const skipPhoneVerification = useCallback(async () => {
-    await insertHospitalRecord();
-  }, [formData, userId]);
 
   return {
     step, formData, errors, phase, userId, hospitalId, isSubmitting,
     licenseIdStatus, adminEmailStatus,
     updateForm, next, back, submit,
-    verifyEmailOtp, verifyPhoneOtp,
-    resendEmailOtp, resendPhoneOtp,
     checkLicenseId, checkAdminEmail,
-    skipPhoneVerification,
   };
 };
