@@ -97,7 +97,7 @@ const OTPVerificationModal = ({ type, target, onVerify, onResend, onSkip, onClos
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm">
-      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-up overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-fade-up overflow-hidden relative">
         {/* Element 8 — Jharokha arch at top of modal */}
         <svg width="100%" height="20" viewBox="0 0 400 20" preserveAspectRatio="none">
           <rect x="8" y="4" width="3" height="16" rx="1" fill="#E8A820" fillOpacity="0.2"/>
