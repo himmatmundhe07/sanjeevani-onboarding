@@ -60,21 +60,6 @@ const AdminLoginModal = ({ open, onClose }: AdminLoginModalProps) => {
     }
   };
 
-  if (showOtp) {
-    return (
-      <OTPVerificationModal
-        type="email"
-        target={email}
-        onVerify={handleVerifyOtp}
-        onResend={handleResendOtp}
-        onClose={() => {
-          setShowOtp(false);
-          // Sign out since 2FA wasn't completed
-          supabase.auth.signOut();
-        }}
-      />
-    );
-  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.35)' }}>
