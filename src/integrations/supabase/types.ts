@@ -270,6 +270,8 @@ export type Database = {
       hospital_patients: {
         Row: {
           admitted_at: string | null
+          assigned_nurse: string | null
+          assigned_nurse_id: string | null
           bed_number: string | null
           created_at: string | null
           diagnosis: string | null
@@ -290,6 +292,8 @@ export type Database = {
         }
         Insert: {
           admitted_at?: string | null
+          assigned_nurse?: string | null
+          assigned_nurse_id?: string | null
           bed_number?: string | null
           created_at?: string | null
           diagnosis?: string | null
@@ -310,6 +314,8 @@ export type Database = {
         }
         Update: {
           admitted_at?: string | null
+          assigned_nurse?: string | null
+          assigned_nurse_id?: string | null
           bed_number?: string | null
           created_at?: string | null
           diagnosis?: string | null
@@ -329,6 +335,13 @@ export type Database = {
           ward?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "hospital_patients_assigned_nurse_id_fkey"
+            columns: ["assigned_nurse_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_staff"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "hospital_patients_hospital_id_fkey"
             columns: ["hospital_id"]
@@ -615,6 +628,54 @@ export type Database = {
           },
         ]
       }
+      patient_created_by_hospital: {
+        Row: {
+          created_by_staff: string | null
+          hospital_id: string | null
+          id: string
+          invite_sent_at: string | null
+          notes: string | null
+          password_set: boolean | null
+          password_set_at: string | null
+          patient_id: string | null
+        }
+        Insert: {
+          created_by_staff?: string | null
+          hospital_id?: string | null
+          id?: string
+          invite_sent_at?: string | null
+          notes?: string | null
+          password_set?: boolean | null
+          password_set_at?: string | null
+          patient_id?: string | null
+        }
+        Update: {
+          created_by_staff?: string | null
+          hospital_id?: string | null
+          id?: string
+          invite_sent_at?: string | null
+          notes?: string | null
+          password_set?: boolean | null
+          password_set_at?: string | null
+          patient_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_created_by_hospital_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_created_by_hospital_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patient_medications: {
         Row: {
           created_at: string | null
@@ -723,6 +784,111 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "patient_reports_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_treatments: {
+        Row: {
+          activity_restrictions: string[] | null
+          admission_allergies: string[] | null
+          admission_id: string | null
+          assigned_doctor: string | null
+          assigned_doctor_id: string | null
+          assigned_nurse: string | null
+          assigned_nurse_id: string | null
+          created_at: string | null
+          current_disease: string | null
+          dietary_restrictions: string[] | null
+          disease_severity: string | null
+          hospital_id: string | null
+          id: string
+          last_updated_at: string | null
+          last_updated_by: string | null
+          medications_to_avoid: string[] | null
+          other_instructions: string | null
+          patient_id: string | null
+          prescribed_medicines: Json | null
+          treatment_plan: string | null
+        }
+        Insert: {
+          activity_restrictions?: string[] | null
+          admission_allergies?: string[] | null
+          admission_id?: string | null
+          assigned_doctor?: string | null
+          assigned_doctor_id?: string | null
+          assigned_nurse?: string | null
+          assigned_nurse_id?: string | null
+          created_at?: string | null
+          current_disease?: string | null
+          dietary_restrictions?: string[] | null
+          disease_severity?: string | null
+          hospital_id?: string | null
+          id?: string
+          last_updated_at?: string | null
+          last_updated_by?: string | null
+          medications_to_avoid?: string[] | null
+          other_instructions?: string | null
+          patient_id?: string | null
+          prescribed_medicines?: Json | null
+          treatment_plan?: string | null
+        }
+        Update: {
+          activity_restrictions?: string[] | null
+          admission_allergies?: string[] | null
+          admission_id?: string | null
+          assigned_doctor?: string | null
+          assigned_doctor_id?: string | null
+          assigned_nurse?: string | null
+          assigned_nurse_id?: string | null
+          created_at?: string | null
+          current_disease?: string | null
+          dietary_restrictions?: string[] | null
+          disease_severity?: string | null
+          hospital_id?: string | null
+          id?: string
+          last_updated_at?: string | null
+          last_updated_by?: string | null
+          medications_to_avoid?: string[] | null
+          other_instructions?: string | null
+          patient_id?: string | null
+          prescribed_medicines?: Json | null
+          treatment_plan?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_treatments_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_treatments_assigned_doctor_id_fkey"
+            columns: ["assigned_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_treatments_assigned_nurse_id_fkey"
+            columns: ["assigned_nurse_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_treatments_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_treatments_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"
