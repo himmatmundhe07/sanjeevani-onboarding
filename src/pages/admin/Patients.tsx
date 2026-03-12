@@ -12,6 +12,7 @@ const Patients = () => {
   const [filter, setFilter] = useState('All');
   const [selected, setSelected] = useState<any>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [reports, setReports] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchPatients = async () => {
@@ -20,6 +21,14 @@ const Patients = () => {
     };
     fetchPatients();
   }, []);
+
+  useEffect(() => {
+    if (selected) {
+      supabase.from('patient_reports').select('*').eq('patient_id', selected.id).order('uploaded_at', { ascending: false }).then(({ data }) => setReports(data || []));
+    } else {
+      setReports([]);
+    }
+  }, [selected]);
 
   const filtered = patients.filter((p) => {
     const q = search.toLowerCase();
@@ -99,7 +108,7 @@ const Patients = () => {
               <div className="px-6 pb-6">
                 <Tabs defaultValue="personal" className="mt-4">
                   <TabsList className="w-full justify-start bg-transparent border-b rounded-none" style={{ borderColor: '#E2EEF1' }}>
-                    {['Personal', 'Contact', 'Medical', 'Insurance', 'Account'].map((t) => (
+                    {['Personal', 'Contact', 'Medical', 'Insurance', 'Reports', 'Account'].map((t) => (
                       <TabsTrigger key={t} value={t.toLowerCase()} className="text-[12px] data-[state=active]:shadow-none data-[state=active]:border-b-2 rounded-none pb-2" style={{ borderColor: '#0891B2' }}>{t}</TabsTrigger>
                     ))}
                   </TabsList>
@@ -151,6 +160,30 @@ const Patients = () => {
                         <span className="font-medium" style={{ color: '#1E293B' }}>{v || '—'}</span>
                       </div>
                     ))}
+                  </TabsContent>
+
+                  <TabsContent value="reports" className="mt-4 space-y-3 text-[13px]">
+                    {reports.length === 0 ? (
+                      <p className="py-4 text-center text-[13px]" style={{ color: '#94A3B8' }}>No lab reports or discharge summaries available.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {reports.map((r) => (
+                          <div key={r.id} className="p-3 rounded-lg flex items-center justify-between" style={{ border: '1px solid #E2EEF1', background: '#F7FBFC' }}>
+                            <div>
+                              <p className="font-bold" style={{ color: '#1E293B' }}>{r.report_name}</p>
+                              <p className="text-[11px]" style={{ color: '#64748B' }}>{r.report_type} • {r.report_date || 'No Date'}</p>
+                            </div>
+                            {r.file_url ? (
+                              <a href={r.file_url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-md text-[11px] font-medium" style={{ background: '#0891B2', color: '#fff' }}>
+                                View File
+                              </a>
+                            ) : (
+                              <span className="text-[11px] italic" style={{ color: '#94A3B8' }}>No file</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </TabsContent>
 
                   <TabsContent value="account" className="mt-4 space-y-3 text-[13px]">

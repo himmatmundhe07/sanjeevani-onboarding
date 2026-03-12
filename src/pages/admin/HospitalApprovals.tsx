@@ -137,8 +137,10 @@ const HospitalApprovals = () => {
                   <td className="px-4 py-3" style={{ color: '#64748B' }}>{h.total_doctors || 0}</td>
                   <td className="px-4 py-3" style={{ color: '#64748B' }}>{h.registered_at ? formatDistanceToNow(new Date(h.registered_at), { addSuffix: true }) : '—'}</td>
                   <td className="px-4 py-3">{statusBadge(h.verification_status)}</td>
-                  <td className="px-4 py-3">
-                    <button onClick={() => openDrawer(h)} className="p-1.5 rounded-lg hover:bg-gray-100" title="View"><Eye size={16} style={{ color: '#64748B' }} /></button>
+                  <td className="px-4 py-3 text-right">
+                    <button onClick={() => openDrawer(h)} className="px-3 py-1.5 rounded-md text-[12px] font-medium" style={{ border: '1px solid #0891B2', color: '#0891B2' }}>
+                      View Details & Certificate
+                    </button>
                   </td>
                 </tr>
               ))}

@@ -157,8 +157,9 @@ const Overview = () => {
                       </td>
                       <td className="py-2.5" style={{ color: '#64748B' }}>{h.registered_at ? formatDistanceToNow(new Date(h.registered_at), { addSuffix: true }) : '—'}</td>
                       <td className="py-2.5 text-right space-x-2">
-                        <button onClick={() => handleVerify(h.id, h.hospital_name)} className="px-3 py-1 rounded-md text-[12px] font-medium text-white" style={{ background: '#0891B2' }}>Verify</button>
-                        <button onClick={() => handleReject(h.id, h.hospital_name)} className="px-3 py-1 rounded-md text-[12px] font-medium" style={{ border: '1px solid #EF4444', color: '#EF4444' }}>Reject</button>
+                        <button onClick={() => navigate('/admin/hospitals')} className="px-3 py-1 rounded-md text-[12px] font-medium text-white transition-all hover:opacity-90" style={{ background: '#0891B2' }}>
+                          View Details & Certificate
+                        </button>
                       </td>
                     </tr>
                   ))}

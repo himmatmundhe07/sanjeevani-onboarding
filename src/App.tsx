@@ -38,6 +38,7 @@ import HospitalDocuments from "./pages/hospital/HospitalDocuments";
 import HospitalSettings from "./pages/hospital/HospitalSettings";
 import HospitalPending from "./pages/hospital/HospitalPending";
 import HospitalRejected from "./pages/hospital/HospitalRejected";
+import PublicQRProfile from "./pages/PublicQRProfile";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +90,7 @@ const App = () => (
             <Route path="settings" element={<AdminSettings />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/qr/:patientId" element={<PublicQRProfile />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

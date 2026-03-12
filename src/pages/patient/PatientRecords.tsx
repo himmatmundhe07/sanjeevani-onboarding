@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePatientContext } from '@/hooks/usePatientContext';
 import { supabase } from '@/integrations/supabase/client';
 import JharokhaArch from '@/components/admin/JharokhaArch';
@@ -12,6 +13,7 @@ const TIMES = ['Morning', 'Afternoon', 'Evening', 'Bedtime'];
 
 const PatientRecords = () => {
   const { patient } = usePatientContext();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [medications, setMedications] = useState<any[]>([]);
   const [showAddMed, setShowAddMed] = useState(false);
@@ -146,7 +148,15 @@ const PatientRecords = () => {
           <JharokhaArch color="#64748B" opacity={0.18} />
           <div className="p-5">
             <h3 className="text-base font-bold mb-4" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Discharge Summaries</h3>
-            <p className="py-8 text-center text-[13px]" style={{ color: '#94A3B8' }}>No discharge summaries uploaded yet. Upload from Lab Reports.</p>
+            <div className="py-8 text-center">
+              <p className="text-[13px] mb-3" style={{ color: '#94A3B8' }}>View and manage your discharge summaries in the Lab Reports section.</p>
+              <button 
+                onClick={() => navigate('/patient/dashboard/reports')} 
+                className="px-4 py-2 rounded-lg text-[13px] font-medium text-white" 
+                style={{ background: '#0891B2' }}>
+                Go to Lab Reports →
+              </button>
+            </div>
           </div>
         </div>
       )}

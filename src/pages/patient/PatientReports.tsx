@@ -93,7 +93,7 @@ const PatientReports = () => {
                 )}
 
                 <div className="flex gap-2 mt-3 pt-3" style={{ borderTop: '1px solid #F1F5F9' }}>
-                  {r.file_url && (
+                  {r.file_url ? (
                     <>
                       <button onClick={() => window.open(r.file_url, '_blank')} className="flex items-center gap-1 text-[12px] font-medium" style={{ color: '#0891B2' }}>
                         <Eye size={12} /> View
@@ -102,6 +102,8 @@ const PatientReports = () => {
                         <Download size={12} /> Download
                       </a>
                     </>
+                  ) : (
+                    <span className="text-[12px] italic mt-0.5" style={{ color: '#94A3B8' }}>No file attached</span>
                   )}
                   <button onClick={() => handleDelete(r.id)} className="flex items-center gap-1 text-[12px] font-medium ml-auto" style={{ color: '#EF4444' }}>
                     <Trash2 size={12} />

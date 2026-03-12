@@ -146,30 +146,23 @@ export const useRegistrationForm = () => {
     if (!validateStep()) return;
     setIsSubmitting(true);
     try {
-      const { data: createdUserData, error: createUserError } = await supabase.functions.invoke('create-auth-user', {
-        body: {
-          email: formData.adminEmail,
-          password: formData.password,
-          metadata: {
+      const { data: authData, error: signUpError } = await supabase.auth.signUp({
+        email: formData.adminEmail,
+        password: formData.password,
+        options: {
+          data: {
             full_name: formData.adminName,
             designation: formData.designation,
             role: 'hospital_admin',
-          },
-        },
+          }
+        }
       });
 
-      if (createUserError) throw createUserError;
-      if (!createdUserData?.userId) throw new Error('User creation failed');
+      if (signUpError) throw signUpError;
+      if (!authData?.user?.id) throw new Error('User creation failed');
 
-      const createdUserId: string = createdUserData.userId;
+      const createdUserId: string = authData.user.id;
       setUserId(createdUserId);
-
-      // Sign in immediately with new account so RLS inserts succeed
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: formData.adminEmail,
-        password: formData.password,
-      });
-      if (signInError) throw signInError;
 
       await insertHospitalRecord();
     } catch (err: any) {

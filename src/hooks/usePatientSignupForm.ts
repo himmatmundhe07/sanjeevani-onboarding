@@ -124,26 +124,19 @@ export const usePatientSignupForm = () => {
     if (!validateStep()) return;
     setIsSubmitting(true);
     try {
-      // Create auth user without email verification flow
-      const { data: createdUserData, error: createUserError } = await supabase.functions.invoke('create-auth-user', {
-        body: {
-          email: formData.email,
-          password: formData.password,
-          metadata: { full_name: formData.fullName, role: 'patient' },
-        },
-      });
-
-      if (createUserError) throw createUserError;
-      if (!createdUserData?.userId) throw new Error('User creation failed');
-
-      // Sign in immediately after creation
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      // Create auth user using standard signUp
+      const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
+        options: {
+          data: { full_name: formData.fullName, role: 'patient' }
+        }
       });
-      if (signInError) throw signInError;
 
-      const createdUserId: string = createdUserData.userId;
+      if (signUpError) throw signUpError;
+      if (!authData?.user?.id) throw new Error('User creation failed');
+
+      const createdUserId: string = authData.user.id;
 
       // Upload files
       let profilePhotoUrl = formData.profilePhotoUrl;

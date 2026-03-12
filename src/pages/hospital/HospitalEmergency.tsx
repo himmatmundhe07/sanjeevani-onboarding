@@ -2,16 +2,21 @@ import { useEffect, useState, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import JharokhaArch from '@/components/admin/JharokhaArch';
-import { AlertTriangle, Shield, Phone, Pill, Volume2 } from 'lucide-react';
+import { AlertTriangle, Shield, Phone, Pill, Volume2, Camera } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import type { HospitalProfile } from '@/hooks/useHospitalContext';
+import ScannerModal from '@/components/hospital/ScannerModal';
+import AdmitPatientModal from '@/components/hospital/AdmitPatientModal';
 
 const HospitalEmergency = () => {
   const { hospital } = useOutletContext<{ hospital: HospitalProfile | null }>();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [scanLogs, setScanLogs] = useState<any[]>([]);
   const [audioEnabled, setAudioEnabled] = useState(() => sessionStorage.getItem('audio_enabled') === 'true');
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [admitModalOpen, setAdmitModalOpen] = useState(false);
+  const [selectedAlertContext, setSelectedAlertContext] = useState<any>(null);
   const audioContext = useRef<AudioContext | null>(null);
 
   const enableAlerts = () => {
@@ -70,9 +75,61 @@ const HospitalEmergency = () => {
     fetchAlerts();
   };
 
+  const handleScan = async (decodedUrl: string) => {
+    // Validate if it's our QR code format
+    try {
+       const url = new URL(decodedUrl);
+       if (url.pathname.startsWith('/qr/')) {
+          const patientId = url.pathname.replace('/qr/', '');
+          
+          // Log it on behalf of the hospital
+          await supabase.from('qr_scan_logs').insert({
+             patient_id: patientId,
+             hospital_id: hospital?.id,
+             scan_location: 'Hospital Scanner',
+             scanned_by: hospital?.admin_name || 'Hospital Admin',
+          });
+          
+          toast.success("Patient scanned successfully! Loading emergency data...");
+          // Open the public profile page in a new window/tab for the doctor to see the huge red banners
+          window.open(decodedUrl, '_blank');
+       } else {
+          toast.error("Invalid QR Code format.");
+       }
+    } catch {
+       toast.error("Unrecognized QR Code. Please scan a valid Sanjeevani tag.");
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Emergency Alerts</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+         <h1 className="text-xl font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Emergency Alerts</h1>
+         <button 
+           onClick={() => setIsScannerOpen(true)}
+           className="px-5 py-2.5 rounded-xl font-bold text-white flex items-center justify-center gap-2 shadow-sm transition-transform hover:scale-105" 
+           style={{ background: '#DC2626' }}
+         >
+           <Camera size={18} />
+           Scan Patient QR
+         </button>
+      </div>
+
+      <ScannerModal 
+        isOpen={isScannerOpen} 
+        onClose={() => setIsScannerOpen(false)} 
+        onScan={handleScan} 
+      />
+
+      {hospital && selectedAlertContext && (
+         <AdmitPatientModal
+            isOpen={admitModalOpen}
+            onClose={() => { setAdmitModalOpen(false); setSelectedAlertContext(null); }}
+            hospitalId={hospital.id}
+            alert={selectedAlertContext}
+            onSuccess={fetchAlerts}
+         />
+      )}
 
       {/* Audio enable banner */}
       {!audioEnabled && (
@@ -132,7 +189,13 @@ const HospitalEmergency = () => {
                       </p>
                     )}
                     <div className="flex gap-2">
-                      <button className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white" style={{ background: '#F59E0B' }}>🏥 Admit Patient</button>
+                      <button 
+                        onClick={() => { setSelectedAlertContext(alert); setAdmitModalOpen(true); }}
+                        className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white transition-opacity hover:opacity-90" 
+                        style={{ background: '#F59E0B' }}
+                      >
+                        🏥 Admit Patient
+                      </button>
                       <button className="px-4 py-2 rounded-lg text-[13px] font-semibold" style={{ background: '#EBF7FA', color: '#0891B2', border: '1px solid #0891B2' }}>📋 View Profile</button>
                       <button onClick={() => markResolved(alert.id)} className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white" style={{ background: '#10B981' }}>✅ Mark Resolved</button>
                     </div>
