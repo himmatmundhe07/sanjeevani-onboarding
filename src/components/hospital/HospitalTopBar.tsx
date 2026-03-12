@@ -1,4 +1,5 @@
-import { Menu, Bell, LogOut } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
+import NotificationBell from '@/components/NotificationBell';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import type { HospitalProfile } from '@/hooks/useHospitalContext';
@@ -39,9 +40,7 @@ const HospitalTopBar = ({ onMenuClick, hospital }: HospitalTopBarProps) => {
         <span className="font-semibold" style={{ color: '#1E293B' }}>{pageLabel}</span>
       </div>
       <div className="ml-auto flex items-center gap-3">
-        <button className="relative p-2 rounded-lg hover:bg-gray-50">
-          <Bell size={18} style={{ color: '#64748B' }} />
-        </button>
+        <NotificationBell userId={hospital?.supabase_user_id ?? null} />
         <div className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white" style={{ background: '#F59E0B' }}>
           {initials}
         </div>

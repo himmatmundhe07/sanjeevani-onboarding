@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { sendNotification } from '@/hooks/useNotifications';
 import JharokhaArch from '@/components/admin/JharokhaArch';
 import { Search, Eye, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -60,6 +61,16 @@ const HospitalApprovals = () => {
     const { data: { user } } = await supabase.auth.getUser();
     await supabase.from('hospitals').update({ verification_status: 'Verified' }).eq('id', selectedHospital.id);
     await supabase.from('admin_logs').insert([{ admin_user_id: user!.id, action: 'HOSPITAL_VERIFIED', target_type: 'hospital', target_id: selectedHospital.id, notes: 'Verified by admin' }]);
+    // Notify hospital
+    if (selectedHospital.supabase_user_id) {
+      await sendNotification({
+        recipientUserId: selectedHospital.supabase_user_id,
+        recipientType: 'hospital',
+        title: '✅ Hospital Verified!',
+        body: `Congratulations! ${selectedHospital.hospital_name} has been verified by admin. You can now access your full dashboard.`,
+        type: 'approval',
+      });
+    }
     toast.success(`✅ ${selectedHospital.hospital_name} has been verified.`);
     setVerifyModalOpen(false);
     setDrawerOpen(false);
@@ -74,6 +85,16 @@ const HospitalApprovals = () => {
     const notes = rejectReason === 'Other' ? rejectNotes : rejectReason;
     await supabase.from('hospitals').update({ verification_status: 'Rejected' }).eq('id', selectedHospital.id);
     await supabase.from('admin_logs').insert([{ admin_user_id: user!.id, action: 'HOSPITAL_REJECTED', target_type: 'hospital', target_id: selectedHospital.id, notes }]);
+    // Notify hospital
+    if (selectedHospital.supabase_user_id) {
+      await sendNotification({
+        recipientUserId: selectedHospital.supabase_user_id,
+        recipientType: 'hospital',
+        title: '❌ Application Rejected',
+        body: `Your registration for ${selectedHospital.hospital_name} was rejected. Reason: ${notes}. Please contact support.`,
+        type: 'alert',
+      });
+    }
     toast.error(`❌ ${selectedHospital.hospital_name} has been rejected.`);
     setRejectModalOpen(false);
     setRejectReason('');

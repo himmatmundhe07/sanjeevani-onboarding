@@ -95,11 +95,21 @@ const HospitalAnalytics = () => {
       });
       setApptData(Object.entries(apptMap).map(([day, v]) => ({ day, ...v })));
 
-      // Chart 3 - Bed occupancy (simulate daily trend)
+      // Chart 3 - Bed occupancy per day (real data from admissions)
+      const totalBedsCount = beds.length || 1;
       const bedDays = [];
-      for (let i = Math.min(days, 7) - 1; i >= 0; i--) {
-        const d = format(subDays(new Date(), i), 'EEE');
-        bedDays.push({ day: d, occupancy: Math.min(100, avgOcc + Math.floor(Math.random() * 15) - 7) });
+      for (let i = Math.min(days, 14) - 1; i >= 0; i--) {
+        const dayStart = startOfDay(subDays(new Date(), i));
+        const dayEnd = new Date(dayStart.getTime() + 86400000);
+        // Count patients who were admitted before this day's end and either still admitted OR discharged after this day's start
+        const occupiedThatDay = pts.filter(p => {
+          if (!p.admitted_at) return false;
+          const admittedAt = new Date(p.admitted_at);
+          const dischargedAt = p.discharged_at ? new Date(p.discharged_at) : null;
+          return admittedAt < dayEnd && (!dischargedAt || dischargedAt > dayStart);
+        }).length;
+        const occupancyPct = Math.min(100, Math.round((occupiedThatDay / totalBedsCount) * 100));
+        bedDays.push({ day: format(dayStart, 'MMM dd'), occupancy: occupancyPct, patients: occupiedThatDay });
       }
       setBedData(bedDays);
 

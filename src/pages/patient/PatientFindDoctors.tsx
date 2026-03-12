@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { usePatientContext } from '@/hooks/usePatientContext';
 import { supabase } from '@/integrations/supabase/client';
+import { sendNotification } from '@/hooks/useNotifications';
 import JharokhaArch from '@/components/admin/JharokhaArch';
 import { Search, MapPin, Phone, Building2, Bed, Clock, X, Calendar, Stethoscope, Star, Shield, Loader2, ChevronRight, Globe, Pill, Ambulance, Heart } from 'lucide-react';
 import { toast } from 'sonner';
@@ -326,6 +327,16 @@ const BookAppointmentModal = ({ hospital, patientId, patientName, onClose, onBac
         booked_by: 'Patient',
       });
       if (error) throw error;
+      // Notify the hospital
+      if (hospital.supabase_user_id) {
+        await sendNotification({
+          recipientUserId: hospital.supabase_user_id,
+          recipientType: 'hospital',
+          title: '📅 New Appointment Booked',
+          body: `${patientName} booked an appointment with ${form.doctor_name} on ${form.appointment_date}${form.appointment_time ? ' at ' + form.appointment_time : ''}.`,
+          type: 'appointment',
+        });
+      }
       setSuccess(true);
       toast.success('Appointment booked successfully!');
     } catch (e: any) {

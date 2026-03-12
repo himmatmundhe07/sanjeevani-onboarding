@@ -8,6 +8,7 @@ import HospitalRegistration from "./pages/HospitalRegistration";
 import PatientSignup from "./pages/PatientSignup";
 import PatientLogin from "./pages/PatientLogin";
 import ComingSoon from "./pages/ComingSoon";
+import PatientResetPassword from "./pages/PatientResetPassword";
 import HospitalLogin from "./pages/HospitalLogin";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -63,7 +64,7 @@ const App = () => (
             <Route path="emergency" element={<PatientEmergency />} />
             <Route path="settings" element={<PatientSettings />} />
           </Route>
-          <Route path="/patient/reset-password" element={<ComingSoon />} />
+          <Route path="/patient/reset-password" element={<PatientResetPassword />} />
           <Route path="/hospital/login" element={<HospitalLogin />} />
           <Route path="/hospital/pending" element={<HospitalPending />} />
           <Route path="/hospital/rejected" element={<HospitalRejected />} />

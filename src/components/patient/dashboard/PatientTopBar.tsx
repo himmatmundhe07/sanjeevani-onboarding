@@ -1,4 +1,5 @@
-import { Menu, Bell, LogOut } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
+import NotificationBell from '@/components/NotificationBell';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import type { PatientProfile } from './PatientProtectedRoute';
@@ -42,9 +43,7 @@ const PatientTopBar = ({ patient, onMenuClick }: Props) => {
       </div>
 
       <div className="ml-auto flex items-center gap-3">
-        <button className="relative p-1.5 rounded-lg hover:bg-gray-100">
-          <Bell size={18} style={{ color: '#64748B' }} />
-        </button>
+        <NotificationBell userId={patient.supabase_user_id} />
         <span className="text-[13px] font-medium hidden sm:block" style={{ color: '#1E293B' }}>{patient.full_name}</span>
         {patient.profile_photo_url ? (
           <img src={patient.profile_photo_url} alt="" className="w-8 h-8 rounded-full object-cover" />
