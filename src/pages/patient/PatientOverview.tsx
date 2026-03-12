@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { usePatientContext } from '@/hooks/usePatientContext';
 import { supabase } from '@/integrations/supabase/client';
 import JharokhaArch from '@/components/admin/JharokhaArch';
-import { Pill, AlertTriangle, Activity, ShieldCheck, Calendar, FileText, TrendingUp, QrCode, Phone } from 'lucide-react';
+import { Pill, AlertTriangle, Activity, ShieldCheck, Calendar, FileText, TrendingUp, QrCode, Phone, Plus, Loader2, X } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format, formatDistanceToNow } from 'date-fns';
+import { toast } from 'sonner';
 
 const PatientOverview = () => {
   const { patient } = usePatientContext();
@@ -17,8 +18,9 @@ const PatientOverview = () => {
   const [reports, setReports] = useState<any[]>([]);
   const [bpReadings, setBpReadings] = useState<any[]>([]);
   const [sugarReadings, setSugarReadings] = useState<any[]>([]);
+  const [showLogVitals, setShowLogVitals] = useState(false);
 
-  useEffect(() => {
+  const fetchData = () => {
     const pid = patient.id;
     Promise.all([
       supabase.from('patient_medications').select('*').eq('patient_id', pid).eq('is_active', true).limit(10),
@@ -33,7 +35,9 @@ const PatientOverview = () => {
       setBpReadings(bp.data || []);
       setSugarReadings(sugar.data || []);
     });
-  }, [patient.id]);
+  };
+
+  useEffect(() => { fetchData(); }, [patient.id]);
 
   // Profile completeness
   const fields = [patient.full_name, patient.date_of_birth, patient.gender, patient.blood_group, patient.phone, patient.address, patient.city, patient.state, patient.pin_code, patient.emergency_contact_name];
@@ -204,14 +208,25 @@ const PatientOverview = () => {
       </div>
 
       {/* Vitals Trend */}
-      {(bpReadings.length > 0 || sugarReadings.length > 0) && (
-        <div className="bg-white rounded-xl overflow-hidden" style={{ border: '1px solid #E2EEF1' }}>
-          <JharokhaArch color="#0891B2" opacity={0.18} />
-          <div className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Vitals Tracker</h3>
-              <button onClick={() => navigate('/patient/dashboard/records')} className="text-[13px] font-medium" style={{ color: '#0891B2' }}>Log Reading +</button>
+      <div className="bg-white rounded-xl overflow-hidden" style={{ border: '1px solid #E2EEF1' }}>
+        <JharokhaArch color="#0891B2" opacity={0.18} />
+        <div className="p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Vitals Tracker</h3>
+            <button onClick={() => setShowLogVitals(true)}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[13px] font-semibold text-white" style={{ background: '#0891B2' }}>
+              <Plus size={14} /> Log Reading
+            </button>
+          </div>
+          {bpReadings.length === 0 && sugarReadings.length === 0 ? (
+            <div className="py-8 text-center">
+              <TrendingUp size={32} className="mx-auto mb-2" style={{ color: '#D1EBF1' }} />
+              <p className="text-[13px]" style={{ color: '#94A3B8' }}>No vitals recorded yet.</p>
+              <button onClick={() => setShowLogVitals(true)} className="text-[13px] font-medium mt-1" style={{ color: '#0891B2' }}>
+                Log your first reading →
+              </button>
             </div>
+          ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {bpReadings.length > 0 && (
                 <div>
@@ -249,9 +264,12 @@ const PatientOverview = () => {
                 </div>
               )}
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
+
+      {/* Log Vitals Modal */}
+      {showLogVitals && <LogVitalsModal patientId={patient.id} onClose={() => setShowLogVitals(false)} onSaved={() => { setShowLogVitals(false); fetchData(); }} />}
     </div>
   );
 };
@@ -273,5 +291,105 @@ const SummaryCard = ({ icon, label, value, color, detail, onViewAll }: {
     </div>
   </div>
 );
+
+/* Log Vitals Modal */
+const LogVitalsModal = ({ patientId, onClose, onSaved }: { patientId: string; onClose: () => void; onSaved: () => void }) => {
+  const [vitalType, setVitalType] = useState<'blood_pressure' | 'blood_sugar'>('blood_pressure');
+  const [systolic, setSystolic] = useState('');
+  const [diastolic, setDiastolic] = useState('');
+  const [sugarValue, setSugarValue] = useState('');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    let readingValue = '';
+    if (vitalType === 'blood_pressure') {
+      if (!systolic || !diastolic) { toast.error('Please enter both systolic and diastolic values'); return; }
+      readingValue = `${systolic}/${diastolic}`;
+    } else {
+      if (!sugarValue) { toast.error('Please enter blood sugar value'); return; }
+      readingValue = sugarValue;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('patient_vitals').insert({
+        patient_id: patientId,
+        vital_type: vitalType,
+        reading_value: readingValue,
+        notes: notes || null,
+        recorded_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+      toast.success('Vital reading logged!');
+      onSaved();
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to save');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative bg-white rounded-xl max-w-[420px] w-full" style={{ border: '1px solid #E2EEF1' }}>
+        <JharokhaArch color="#0891B2" opacity={0.18} />
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold" style={{ fontFamily: '"Plus Jakarta Sans", sans-serif', color: '#1E293B' }}>Log Vital Reading</h3>
+            <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100"><X size={18} style={{ color: '#64748B' }} /></button>
+          </div>
+
+          {/* Vital Type Toggle */}
+          <div className="flex gap-2 mb-4">
+            {(['blood_pressure', 'blood_sugar'] as const).map(t => (
+              <button key={t} onClick={() => setVitalType(t)}
+                className="flex-1 py-2.5 rounded-lg text-[13px] font-semibold transition-all"
+                style={{
+                  background: vitalType === t ? (t === 'blood_pressure' ? '#0891B2' : '#10B981') : '#F1F5F9',
+                  color: vitalType === t ? '#fff' : '#64748B',
+                }}>
+                {t === 'blood_pressure' ? '🩸 Blood Pressure' : '🍬 Blood Sugar'}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {vitalType === 'blood_pressure' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="field-label">Systolic (mmHg)</label>
+                  <input className="field-input" type="number" placeholder="e.g. 120" value={systolic} onChange={e => setSystolic(e.target.value)} />
+                </div>
+                <div>
+                  <label className="field-label">Diastolic (mmHg)</label>
+                  <input className="field-input" type="number" placeholder="e.g. 80" value={diastolic} onChange={e => setDiastolic(e.target.value)} />
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label className="field-label">Blood Sugar (mg/dL)</label>
+                <input className="field-input" type="number" placeholder="e.g. 110" value={sugarValue} onChange={e => setSugarValue(e.target.value)} />
+              </div>
+            )}
+            <div>
+              <label className="field-label">Notes (optional)</label>
+              <input className="field-input" placeholder="e.g. After breakfast, Fasting" value={notes} onChange={e => setNotes(e.target.value)} />
+            </div>
+          </div>
+
+          <div className="flex gap-3 mt-6">
+            <button onClick={handleSave} disabled={saving}
+              className="flex-1 py-2.5 rounded-lg text-[13px] font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-2"
+              style={{ background: vitalType === 'blood_pressure' ? '#0891B2' : '#10B981' }}>
+              {saving ? <><Loader2 size={14} className="animate-spin" /> Saving...</> : 'Save Reading'}
+            </button>
+            <button onClick={onClose} className="px-6 py-2.5 rounded-lg text-[13px] font-medium" style={{ border: '1px solid #E2EEF1', color: '#64748B' }}>Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default PatientOverview;
