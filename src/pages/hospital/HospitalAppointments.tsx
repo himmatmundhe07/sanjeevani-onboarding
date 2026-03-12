@@ -15,6 +15,7 @@ const STATUS_STYLES: Record<string, { bg: string; color: string; label: string }
   'Pending Confirmation': { bg: '#FFFBEB', color: '#D97706', label: '⏳ Pending' },
   Upcoming:              { bg: '#FFFBEB', color: '#D97706', label: '⏳ Pending' },
   Confirmed:             { bg: '#EBF7FA', color: '#0891B2', label: '✅ Confirmed' },
+  accepted:              { bg: '#EBF7FA', color: '#0891B2', label: '✅ Accepted' },
   Completed:             { bg: '#F0FDF4', color: '#059669', label: '✔ Completed' },
   Cancelled:             { bg: '#FEF2F2', color: '#DC2626', label: '❌ Cancelled' },
 };
@@ -92,7 +93,13 @@ const HospitalAppointments = () => {
       .eq('hospital_id', hospital.id)
       .eq('appointment_date', d)
       .order('appointment_time', { ascending: true });
-    if (f !== 'All') q = q.eq('status', f);
+    if (f !== 'All') {
+      if (f === 'Confirmed') {
+        q = q.in('status', ['Confirmed', 'accepted']);
+      } else {
+        q = q.eq('status', f);
+      }
+    }
     if (doctorFilter) q = q.eq('doctor_name', doctorFilter);
     const { data } = await q;
     setAppointments(data || []);
@@ -142,12 +149,20 @@ const HospitalAppointments = () => {
   // ----------- ACTIONS -----------
 
   const handleAccept = async (a: any) => {
-    const { error } = await supabase.from('patient_appointments')
-      .update({ status: 'Confirmed', updated_at: new Date().toISOString() })
-      .eq('id', a.id);
-    if (!error) {
-      setAppointments(prev => prev.map(x => x.id === a.id ? { ...x, status: 'Confirmed' } : x));
-      toast.success('✅ Appointment confirmed.');
+    try {
+      const { data, error } = await supabase.from('patient_appointments')
+        .update({ status: 'accepted', updated_at: new Date().toISOString() })
+        .eq('id', a.id)
+        .select();
+
+      if (error) {
+        console.error('Accept Appointment error:', error);
+        toast.error(`Accept failed: ${error.message || 'Validation error'}`);
+        return;
+      }
+
+      setAppointments(prev => prev.map(x => x.id === a.id ? { ...x, status: 'accepted' } : x));
+      toast.success('✅ Appointment accepted.');
       // Notify patient
       if (a.patients?.id) {
         const { data: pt } = await supabase.from('patients').select('supabase_user_id').eq('id', a.patients.id).single();
@@ -155,12 +170,15 @@ const HospitalAppointments = () => {
           await sendNotification({
             recipientUserId: pt.supabase_user_id,
             recipientType: 'patient',
-            title: '✅ Appointment Confirmed!',
-            body: `Your appointment with ${a.doctor_name} at ${hospital?.hospital_name} on ${a.appointment_date}${a.appointment_time ? ' at ' + a.appointment_time : ''} has been confirmed.`,
+            title: '✅ Appointment Accepted!',
+            body: `Your appointment with ${a.doctor_name} at ${hospital?.hospital_name} on ${a.appointment_date}${a.appointment_time ? ' at ' + a.appointment_time : ''} has been accepted.`,
             type: 'appointment',
           });
         }
       }
+    } catch (err: any) {
+      console.error('Network or unexpected error while accepting appointment:', err);
+      toast.error('An unexpected error occurred while accepting.');
     }
   };
 
@@ -208,7 +226,7 @@ const HospitalAppointments = () => {
         appointment_date: rescheduleForm.date,
         appointment_time: rescheduleForm.time || null,
         doctor_name: rescheduleForm.doctor_name || a.doctor_name,
-        status: 'Confirmed',
+        status: 'accepted',
         notes: rescheduleForm.note || null,
         rescheduled_by_hospital: true,
         original_date: a.rescheduled_by_hospital ? a.original_date : a.appointment_date,
@@ -220,7 +238,7 @@ const HospitalAppointments = () => {
       setAppointments(prev => prev.map(x => x.id === a.id ? {
         ...x, appointment_date: rescheduleForm.date,
         appointment_time: rescheduleForm.time || x.appointment_time,
-        status: 'Confirmed', rescheduled_by_hospital: true,
+        status: 'accepted', rescheduled_by_hospital: true,
         original_date: x.rescheduled_by_hospital ? x.original_date : x.appointment_date,
       } : x));
       setReschedulingId(null);
@@ -306,7 +324,7 @@ const HospitalAppointments = () => {
               ) : appointments.map(a => {
                 const st = STATUS_STYLES[a.status] || STATUS_STYLES['Pending Confirmation'];
                 const isPending = a.status === 'Upcoming' || a.status === 'Pending Confirmation';
-                const isConfirmed = a.status === 'Confirmed';
+                const isConfirmed = a.status === 'Confirmed' || a.status === 'accepted';
                 const isDone = a.status === 'Completed' || a.status === 'Cancelled';
 
                 return (

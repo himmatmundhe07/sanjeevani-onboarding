@@ -14,6 +14,7 @@ const STATUS_MAP: Record<string, { bg: string; color: string; label: string; tex
   'Pending Confirmation': { bg: '#FFFBEB', color: '#92400E', label: '⏳ Awaiting Confirmation' },
   Upcoming:              { bg: '#FFFBEB', color: '#92400E', label: '⏳ Awaiting Confirmation' },
   Confirmed:             { bg: '#0891B2', color: 'white',   label: '✅ Confirmed' },
+  accepted:              { bg: '#0891B2', color: 'white',   label: '✅ Accepted' },
   Completed:             { bg: '#10B981', color: 'white',   label: '✔ Completed' },
   Cancelled:             { bg: '#EF4444', color: 'white',   label: '❌ Not Accepted' },
 };
@@ -65,7 +66,7 @@ const PatientAppointments = () => {
 
     // Filter by tab — map to DB status values
     if (tab === 'Pending Confirmation') q = q.in('status', ['Pending Confirmation', 'Upcoming']);
-    else if (tab === 'Confirmed') q = q.eq('status', 'Confirmed');
+    else if (tab === 'Confirmed') q = q.in('status', ['Confirmed', 'accepted']);
     else if (tab === 'Completed') q = q.eq('status', 'Completed');
     else if (tab === 'Cancelled') q = q.eq('status', 'Cancelled');
 
@@ -87,12 +88,12 @@ const PatientAppointments = () => {
         const updated = payload.new as any;
         setAppointments(prev => prev.map(a => a.id === updated.id ? { ...a, ...updated } : a));
 
-        if (updated.status === 'Confirmed') {
+        if (updated.status === 'Confirmed' || updated.status === 'accepted') {
           playNotificationSound();
           if (updated.rescheduled_by_hospital) {
             toast.success(`🗓 Your appointment was rescheduled to ${updated.appointment_date}${updated.appointment_time ? ' at ' + updated.appointment_time : ''}!`);
           } else {
-            toast.success('✅ Your appointment has been confirmed!');
+            toast.success('✅ Your appointment has been accepted!');
           }
         }
         if (updated.status === 'Cancelled') {
@@ -173,7 +174,7 @@ const PatientAppointments = () => {
 const AppointmentCard = ({ appt: a, onCancel }: { appt: any; onCancel: (id: string) => void }) => {
   const st = STATUS_MAP[a.status] || STATUS_MAP['Pending Confirmation'];
   const isPending = a.status === 'Upcoming' || a.status === 'Pending Confirmation';
-  const isConfirmed = a.status === 'Confirmed';
+  const isConfirmed = a.status === 'Confirmed' || a.status === 'accepted';
   const isCancelled = a.status === 'Cancelled';
   const archColor = isCancelled ? '#EF4444' : isConfirmed ? '#0891B2' : '#F59E0B';
 
