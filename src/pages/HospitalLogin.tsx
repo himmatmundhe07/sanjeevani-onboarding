@@ -49,16 +49,25 @@ const HospitalLogin = () => {
         return;
       }
 
-      if (data.user?.user_metadata?.role !== 'hospital') {
-        toast.error('This account is not registered as a hospital.');
-        await supabase.auth.signOut();
-        return;
+      const role = data.user?.user_metadata?.role;
+      if (role !== 'hospital' && role !== 'hospital_admin') {
+        // Fallback: check if a hospital record exists with this admin email
+        const { data: fallbackHospital } = await supabase
+          .from('hospitals')
+          .select('id')
+          .eq('admin_email', email)
+          .maybeSingle();
+        if (!fallbackHospital) {
+          toast.error('This account is not registered as a hospital.');
+          await supabase.auth.signOut();
+          return;
+        }
       }
 
       const { data: hospital } = await supabase
         .from('hospitals')
         .select('id, verification_status')
-        .eq('supabase_user_id', data.user.id)
+        .or(`supabase_user_id.eq.${data.user.id},admin_email.eq.${email}`)
         .single();
 
       if (!hospital) {

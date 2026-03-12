@@ -49,12 +49,21 @@ export function useHospitalContext() {
       const { data: { user } } = await supabase.auth.getUser();
 
       if (!user) { navigate('/hospital/login', { replace: true }); return; }
-      if (user.user_metadata?.role !== 'hospital') { navigate('/', { replace: true }); return; }
+      const role = user.user_metadata?.role;
+      if (role !== 'hospital' && role !== 'hospital_admin') {
+        // Fallback: check if a hospital record exists with this user's email
+        const { data: fallback } = await supabase
+          .from('hospitals')
+          .select('id')
+          .eq('admin_email', user.email)
+          .maybeSingle();
+        if (!fallback) { navigate('/', { replace: true }); return; }
+      }
 
       const { data: h } = await supabase
         .from('hospitals')
         .select('*')
-        .eq('supabase_user_id', user.id)
+        .or(`supabase_user_id.eq.${user.id},admin_email.eq.${user.email}`)
         .single();
 
       if (!h) { navigate('/register', { replace: true }); return; }
