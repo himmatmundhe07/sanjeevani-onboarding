@@ -58,11 +58,16 @@ const HospitalAppointments = () => {
       sessionStorage.setItem('audio_enabled', 'true');
       setAudioEnabled(true);
     }
+    if (audioCtx.current.state === 'suspended') {
+      audioCtx.current.resume();
+    }
   };
 
   const playNotificationSound = useCallback(() => {
     if (!audioCtx.current) return;
     const ctx = audioCtx.current;
+    if (ctx.state === 'suspended') ctx.resume();
+    
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
